@@ -312,13 +312,13 @@ function Notes() {
 
   const create = useCallback(async (course?: string | null) => {
     try {
-      const { data } = await api.post('/notes', { title: t('notes.untitled'), content: '', course: course || null });
+      const { data } = await api.post('/notes', { title: '', content: '', course: course || null });
       setNotes((list) => [data, ...(list || [])]);
       setParams({ tab: 'notes', note: data._id }, { replace: true });
     } catch (err) {
       toast.error(errorText(err));
     }
-  }, [t, errorText, setParams]);
+  }, [errorText, setParams]);
 
   const creating = useRef(false);
   useEffect(() => {
@@ -345,7 +345,7 @@ function Notes() {
                     background: n._id === openId ? 'var(--violet-lo)' : 'transparent' }}>
                   <FileTextOutlined style={{ color: 'var(--violet)' }} />
                   <span style={{ flex: 1, minWidth: 0 }}>
-                    <span style={{ display: 'block', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{n.title}</span>
+                    <span style={{ display: 'block', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{n.title || t('notes.untitled')}</span>
                     <span className="small muted">{n.course ? `${n.course.code} · ` : ''}{date(n.updatedAt)}</span>
                   </span>
                 </button>

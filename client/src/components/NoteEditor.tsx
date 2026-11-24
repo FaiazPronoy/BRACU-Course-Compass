@@ -41,10 +41,10 @@ export default function NoteEditor({ note, onSaved, onDeleted, compact = false }
     }
     setState('dirty');
     const id = setTimeout(async () => {
-      const { note, t, errorText, onSaved } = latest.current;
+      const { note, errorText, onSaved } = latest.current;
       setState('saving');
       try {
-        const { data } = await api.put(`/notes/${note._id}`, { title: title.trim() || t('notes.untitled'), content });
+        const { data } = await api.put(`/notes/${note._id}`, { title: title.trim(), content });
         setSavedAt(data.updatedAt);
         setState('saved');
         onSaved?.(data);
@@ -79,19 +79,21 @@ export default function NoteEditor({ note, onSaved, onDeleted, compact = false }
     return body.innerHTML;
   };
 
+  const shownTitle = title.trim() || t('notes.untitled');
+
   const copy = async () => {
-    await navigator.clipboard.writeText(`${title}\n\n${plainText()}`);
+    await navigator.clipboard.writeText(`${shownTitle}\n\n${plainText()}`);
     toast.success(t('notes.copied'));
   };
 
   const print = () => {
     const w = window.open('', '_blank', 'width=800,height=900');
     if (!w) return;
-    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${title.replace(/</g, '&lt;')}</title>
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${shownTitle.replace(/</g, '&lt;')}</title>
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&family=Mina:wght@400;700&display=swap">
       <style>body{font-family:'Atkinson Hyperlegible Next','Mina',sans-serif;max-width:720px;margin:40px auto;line-height:1.6;color:#17122e}
       h1{font-size:26px;border-bottom:3px solid #c4f04a;padding-bottom:8px}pre{background:#f4ecff;padding:10px;border-radius:8px}</style></head>
-      <body><h1>${title.replace(/</g, '&lt;')}</h1>${safeHtml()}</body></html>`);
+      <body><h1>${shownTitle.replace(/</g, '&lt;')}</h1>${safeHtml()}</body></html>`);
     w.document.close();
     setTimeout(() => w.print(), 600);
   };

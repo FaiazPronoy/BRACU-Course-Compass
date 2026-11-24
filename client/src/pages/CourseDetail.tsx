@@ -506,7 +506,7 @@ export default function CourseDetail() {
                 <li key={n._id}>
                   <Link to={`/study?tab=notes&note=${n._id}`} className="link-row">
                     <FileTextOutlined style={{ color: 'var(--violet)' }} />
-                    <span style={{ flex: 1 }}>{n.title}</span>
+                    <span style={{ flex: 1 }}>{n.title || t('notes.untitled')}</span>
                     <span className="small muted">{date(n.updatedAt)}</span>
                   </Link>
                 </li>

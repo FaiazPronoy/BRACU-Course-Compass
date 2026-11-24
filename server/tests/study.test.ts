@@ -66,6 +66,13 @@ describe('notes', () => {
     const saved = await api('PUT', `/notes/${note.body._id}`, { token: a.token, body: { content: '<p>updated</p>' } });
     expect(saved.body).toMatchObject({ title: 'Heaps', content: '<p>updated</p>' });
   });
+
+  it('may have no title, so the reader sees "Untitled" in their own language', async () => {
+    const s = await createStudent();
+    const note = await api('POST', '/notes', { token: s.token, body: { content: '' } });
+    expect(note.status).toBe(201);
+    expect(note.body.title).toBe('');
+  });
 });
 
 describe('the dashboard', () => {

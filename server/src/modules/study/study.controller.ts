@@ -103,7 +103,8 @@ export const events = personal(
 export const notes = personal(
   Note,
   z.object({
-    title: z.string().trim().min(1, 'Give the note a title.').max(120),
+    // an empty title is shown as "Untitled note" in whichever language the reader uses
+    title: z.string().trim().max(120).default(''),
     content: z.string().max(200000, 'That note is too long to save.').default('').transform(cleanNote),
     course: courseRef,
     playlist: z.string().trim().max(500).default(''),

@@ -38,7 +38,7 @@ export default function Watch() {
 
   const newNote = async () => {
     try {
-      const { data } = await api.post('/notes', { title: playlist?.title || t('notes.untitled'), content: '', course: code, playlist: playlistUrl });
+      const { data } = await api.post('/notes', { title: playlist?.title || '', content: '', course: code, playlist: playlistUrl });
       setNotes((n) => [data, ...(n || [])]);
       setOpenId(data._id);
     } catch (err) {
@@ -87,7 +87,7 @@ export default function Watch() {
             <>
               {notes.length > 1 && (
                 <div className="chips" style={{ marginBottom: 12 }}>
-                  {notes.map((n) => <button key={n._id} type="button" className="chip" aria-pressed={n._id === openId} onClick={() => setOpenId(n._id)}>{n.title}</button>)}
+                  {notes.map((n) => <button key={n._id} type="button" className="chip" aria-pressed={n._id === openId} onClick={() => setOpenId(n._id)}>{n.title || t('notes.untitled')}</button>)}
                 </div>
               )}
               <NoteEditor note={current} compact

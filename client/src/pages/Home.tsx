@@ -350,7 +350,7 @@ function Dashboard() {
               {data.notes.map((n) => (
                 <li key={n._id}>
                   {n.course ? <span className="code">{n.course.code}</span> : <span className="code-gap" />}
-                  <Link to={`/study?tab=notes&note=${n._id}`} className="ruled-main">{n.title}</Link>
+                  <Link to={`/study?tab=notes&note=${n._id}`} className="ruled-main">{n.title || t('notes.untitled')}</Link>
                 </li>
               ))}
             </ul>

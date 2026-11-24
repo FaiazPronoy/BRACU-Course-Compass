@@ -65,7 +65,11 @@ def crawl(context, who, limit=70):
         settle(page)
         text = page.inner_text("main") if page.query_selector("main") else ""
         if len(text.strip()) < 40:
-            errors.append("almost nothing on the page")
+            # a lazy page can still be compiling in the dev server on its first visit
+            try:
+                page.wait_for_function("(document.querySelector('main')?.innerText || '').trim().length >= 40", timeout=5000)
+            except Exception:
+                errors.append("almost nothing on the page")
         result[url] = list(errors)
         for href in page.eval_on_selector_all("a[href]", "els => els.map(a => a.getAttribute('href'))"):
             if not href or SKIP.search(href) or href.startswith("/login"):

@@ -41,7 +41,7 @@ export const Note = mongoose.model(
     {
       owner,
       course,
-      title: { type: String, required: true, trim: true, maxlength: 120 },
+      title: { type: String, default: '', trim: true, maxlength: 120 },
       content: { type: String, default: '', maxlength: 200000 },
       playlist: { type: String, default: '', maxlength: 500 },
     },

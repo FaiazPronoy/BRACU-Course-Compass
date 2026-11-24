@@ -22,6 +22,8 @@ Checked against the code on 24 November 2026, on branch `complete-v3`.
 - Dashboard stayed on a loading state forever if its request failed. It now shows an error and a retry.
 - `sanitize-html` 2.18 pulls in an ES-only parser that crashes CommonJS on Node 20, so `htmlparser2` is pinned to 10 through `overrides`.
 - Test port 3100 clashed with Docker on this machine, so `TEST_PORT` was added.
+- A note made without a title was saved as "Untitled note" in the language the page was in, so English readers saw Bangla. The title is now stored empty and each reader sees the label in their own language.
+- Open: on this machine `vitest run` began reporting "No test files found" (hidden behind a source-map crash) after a full 212-test pass. Not yet explained.
 
 ## Not built
 
