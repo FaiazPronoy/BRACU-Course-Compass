@@ -29,6 +29,17 @@ async function main() {
   }
 }
 
+// a deploy sends SIGTERM: finish the requests in flight, then leave cleanly
+const stop = (signal: string) => {
+  console.log(`${signal} received, shutting down`);
+  const done = () => mongoose.disconnect().finally(() => process.exit(0));
+  if (server) server.close(done);
+  else done();
+  setTimeout(() => process.exit(1), 10000).unref();
+};
+process.on('SIGTERM', () => stop('SIGTERM'));
+process.on('SIGINT', () => stop('SIGINT'));
+
 process.on('unhandledRejection', (err) => shutDown('Unhandled rejection, shutting down', err));
 process.on('uncaughtException', (err) => shutDown('Uncaught exception, shutting down', err));
 

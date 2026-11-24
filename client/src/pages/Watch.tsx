@@ -11,7 +11,7 @@ import { useAuth } from '../redux/store';
 
 export default function Watch() {
   const { t, errorText } = useLang();
-  const { token } = useAuth();
+  const { signedIn } = useAuth();
   const [params] = useSearchParams();
   const code = (params.get('course') || '').toUpperCase();
   const list = /^[\w-]{10,64}$/.test(params.get('list') || '') ? params.get('list')! : '';
@@ -27,13 +27,13 @@ export default function Watch() {
   }, [code]);
 
   const loadNotes = useCallback(() => {
-    if (!token || !code) return;
+    if (!signedIn || !code) return;
     api.get(`/notes?course=${code}`).then((r) => {
       const here = (r.data as Note[]).filter((n) => n.playlist.includes(list));
       setNotes(here);
       setOpenId((id) => id || here[0]?._id || null);
     }).catch(() => setNotes([]));
-  }, [token, code, list]);
+  }, [signedIn, code, list]);
   useEffect(loadNotes, [loadNotes]);
 
   const newNote = async () => {
@@ -74,9 +74,9 @@ export default function Watch() {
         <section className="card pad" aria-labelledby="watch-notes">
           <div className="row" style={{ justifyContent: 'space-between', marginBottom: 12 }}>
             <h2 id="watch-notes" style={{ fontSize: '1.2rem' }}><FileTextOutlined /> {t('watch.notesFor')}</h2>
-            {token && <button type="button" className="btn btn-line btn-sm" onClick={newNote}><PlusOutlined /> {t('watch.newNote')}</button>}
+            {signedIn && <button type="button" className="btn btn-line btn-sm" onClick={newNote}><PlusOutlined /> {t('watch.newNote')}</button>}
           </div>
-          {!token ? (
+          {!signedIn ? (
             <Link to="/login" state={{ from: `/watch?course=${code}&list=${list}` }} className="btn btn-primary">{t('common.signInToDo')}</Link>
           ) : notes === null ? <Loading rows={2} /> : !current ? (
             <div className="center" style={{ padding: 24 }}>

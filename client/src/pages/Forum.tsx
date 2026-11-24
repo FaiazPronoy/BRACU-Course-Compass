@@ -12,7 +12,7 @@ import { useLatest } from '../lib/useLatest';
 
 export default function Forum() {
   const { t, num } = useLang();
-  const { token } = useAuth();
+  const { signedIn } = useAuth();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const [threads, setThreads] = useState<Thread[] | null>(null);
@@ -60,7 +60,7 @@ export default function Forum() {
     api.get(`/threads?${q}`).then((r) => setThreads(r.data)).catch(() => setThreads([]));
   }, [status, course, sort, search, mine]);
 
-  const ask = () => (token ? setAsking(true) : navigate('/login', { state: { from: '/forum?ask=1' } }));
+  const ask = () => (signedIn ? setAsking(true) : navigate('/login', { state: { from: '/forum?ask=1' } }));
 
   const filters: [string, string][] = [['', 'forum.all'], ['open', 'forum.open'], ['resolved', 'forum.resolved']];
 
@@ -83,7 +83,7 @@ export default function Forum() {
                 {filters.map(([v, k]) => (
                   <button key={k} type="button" className="chip" aria-pressed={status === v && !mine} onClick={() => set({ mine: '', status: v })}>{t(k)}</button>
                 ))}
-                {token && <button type="button" className="chip" aria-pressed={mine} onClick={() => set({ mine: mine ? '' : '1', status: '' })}>{t('forum.mine')}</button>}
+                {signedIn && <button type="button" className="chip" aria-pressed={mine} onClick={() => set({ mine: mine ? '' : '1', status: '' })}>{t('forum.mine')}</button>}
               </div>
               <div>
                 <label htmlFor="f-sort" className="sr-only">{t('courses.sort')}</label>

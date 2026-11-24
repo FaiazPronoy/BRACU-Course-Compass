@@ -163,9 +163,9 @@ export function Confirm({ title, onConfirm, children }: { title: string; onConfi
 }
 
 export function RequireAuth({ children, admin = false }: { children: ReactNode; admin?: boolean }) {
-  const { token, user } = useAuth();
+  const { signedIn, user } = useAuth();
   const location = useLocation();
-  if (!token || !user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
+  if (!signedIn || !user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   if (admin && user.role !== 'admin') return <Navigate to="/" replace />;
   return <>{children}</>;
 }

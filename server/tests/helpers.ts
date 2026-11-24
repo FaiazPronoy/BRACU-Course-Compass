@@ -8,8 +8,8 @@ export async function api(
   path: string,
   { body, token }: { body?: unknown; token?: string } = {}
 ) {
-  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-  if (token) headers.Authorization = `Bearer ${token}`;
+  const headers: Record<string, string> = { 'Content-Type': 'application/json', 'X-Requested-With': 'CourseCompass' };
+  if (token) headers.Cookie = `authToken=${token}`;
   const hasBody = body !== undefined && method !== 'GET' && method !== 'HEAD';
   const res = await fetch(baseUrl() + path, {
     method,
@@ -21,7 +21,9 @@ export async function api(
     json = await res.json();
   } catch {
   }
-  return { status: res.status, body: json };
+  // the session lives in an httpOnly cookie, so a test reads it the way a browser would store it
+  const issued = /authToken=([^;]+)/.exec(res.headers.get('set-cookie') ?? '')?.[1];
+  return { status: res.status, body: json, token: issued as string };
 }
 
 export async function withDb<T>(fn: (db: any) => Promise<T>): Promise<T> {
@@ -41,7 +43,8 @@ export async function createStudent(name = 'Test Student', department = 'CSE') {
   const email = `s${unique()}@g.bracu.ac.bd`;
   const password = 'Student@123';
   const res = await api('POST', '/auth/register', { body: { name, email, password, department } });
-  return { name, email, password, token: res.body?.token as string, id: res.body?.user?._id as string };
+  await withDb((db) => db.collection('users').updateOne({ email }, { $set: { emailVerified: true } }));
+  return { name, email, password, token: res.token, id: res.body?.user?._id as string };
 }
 
 export async function createAdmin() {

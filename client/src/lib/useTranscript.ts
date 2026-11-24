@@ -22,18 +22,18 @@ const writeLocal = (list: GradeRecord[]) => {
 };
 
 export function useTranscript() {
-  const { token } = useAuth();
+  const { signedIn } = useAuth();
   const [records, setRecords] = useState<GradeRecord[] | null>(null);
 
   const fromPlan = (p: Plan) => setRecords(p.records);
 
   useEffect(() => {
-    if (!token) {
+    if (!signedIn) {
       setRecords(readLocal());
       return;
     }
     api.get('/planner').then((r) => fromPlan(r.data)).catch(() => setRecords([]));
-  }, [token]);
+  }, [signedIn]);
 
   const keepLocal = (list: GradeRecord[]) => {
     const withIds = list.map((r) => ({ ...r, _id: r._id || Math.random().toString(36).slice(2) }));
@@ -43,32 +43,32 @@ export function useTranscript() {
 
   const add = useCallback(
     async (r: GradeRecord) => {
-      if (token) return fromPlan((await api.post('/planner/records', r)).data);
+      if (signedIn) return fromPlan((await api.post('/planner/records', r)).data);
       keepLocal([...readLocal().filter((x) => !(x.code === r.code && x.semester === r.semester)), r]);
     },
-    [token]
+    [signedIn]
   );
 
   const remove = useCallback(
     async (id: string) => {
-      if (token) return fromPlan((await api.delete(`/planner/records/${id}`)).data);
+      if (signedIn) return fromPlan((await api.delete(`/planner/records/${id}`)).data);
       keepLocal(readLocal().filter((x) => x._id !== id));
     },
-    [token]
+    [signedIn]
   );
 
   const replaceAll = useCallback(
     async (list: GradeRecord[]) => {
-      if (token) return fromPlan((await api.put('/planner/records', { records: list })).data);
+      if (signedIn) return fromPlan((await api.put('/planner/records', { records: list })).data);
       keepLocal(list);
     },
-    [token]
+    [signedIn]
   );
 
   const clear = useCallback(async () => {
-    if (token) return fromPlan((await api.delete('/planner/records')).data);
+    if (signedIn) return fromPlan((await api.delete('/planner/records')).data);
     keepLocal([]);
-  }, [token]);
+  }, [signedIn]);
 
-  return { records, add, remove, replaceAll, clear, saved: !!token };
+  return { records, add, remove, replaceAll, clear, saved: !!signedIn };
 }

@@ -11,7 +11,8 @@ import Notification from '../notification/notification.model';
 import Plan from '../planner/planner.model';
 import Review from '../review/review.model';
 import { CalendarEvent, Note, Todo } from '../study/study.model';
-import { bracuEmail } from './auth.controller';
+import config from '../../config';
+import { bracuEmail, sendVerification, signIn } from './auth.controller';
 import User, { DEPARTMENTS, publicUser } from './user.model';
 
 const profileSchema = z.object({
@@ -44,8 +45,11 @@ export const changeEmail = async (req: Request, res: Response) => {
   if (email !== user.email && (await User.exists({ email }))) {
     throw new AppError(httpStatus.CONFLICT, 'There is already an account with that email.');
   }
+  const changed = email !== user.email;
   user.email = email;
+  if (changed && config.require_verified_email) user.emailVerified = false;
   await user.save();
+  if (changed && config.require_verified_email) await sendVerification(user);
   res.json({ user: publicUser(user) });
 };
 
@@ -56,7 +60,9 @@ export const changePassword = async (req: Request, res: Response) => {
   }
   const user = await withPassword(req.user._id, req.body?.oldPassword);
   user.password = next;
+  user.tokenVersion = (user.tokenVersion ?? 0) + 1; // other devices are signed out
   await user.save();
+  signIn(res, user); // this device stays signed in
   res.json({ message: 'Password changed' });
 };
 

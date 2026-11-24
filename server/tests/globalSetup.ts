@@ -46,6 +46,7 @@ export async function setup({ provide }: any) {
         DATABASE_URL: uri,
         PORT,
         NODE_ENV: 'test',
+        RATE_LIMIT_AUTH: '100000',
         JWT_ACCESS_SECRET: 'test-access-secret',
         JWT_REFRESH_SECRET: 'test-refresh-secret',
         JWT_ACCESS_EXPIRES_IN: '1h',

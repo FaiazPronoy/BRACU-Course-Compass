@@ -9,13 +9,13 @@ import { Meter, Stars } from './bits';
 
 export default function CourseCard({ course, onSaved }: { course: Course; onSaved?: (saved: boolean) => void }) {
   const { t, num } = useLang();
-  const { token } = useAuth();
+  const { signedIn } = useAuth();
   const navigate = useNavigate();
   const s = course.stats;
 
   const toggleSave = async (e: React.MouseEvent) => {
     e.preventDefault();
-    if (!token) return navigate('/login', { state: { from: '/courses' } });
+    if (!signedIn) return navigate('/login', { state: { from: '/courses' } });
     try {
       const { data } = await api.post(`/courses/${course.code}/save`);
       toast.success(t(data.saved ? 'courses.savedToast' : 'courses.unsavedToast', { code: course.code }));

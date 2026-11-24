@@ -92,7 +92,7 @@ function Notifications() {
 
 export default function Layout() {
   const { t } = useLang();
-  const { token, user } = useAuth();
+  const { signedIn, user } = useAuth();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const location = useLocation();
@@ -100,9 +100,9 @@ export default function Layout() {
   const [palette, setPalette] = useState(false);
 
   useEffect(() => {
-    if (!token) return;
+    if (!signedIn) return;
     api.get('/auth/me').then((r) => dispatch(updateUser(r.data.user))).catch(() => {});
-  }, [token, dispatch]);
+  }, [signedIn, dispatch]);
 
   useEffect(() => {
     setSheet(false);
@@ -127,9 +127,9 @@ export default function Layout() {
     navigate('/');
   };
 
-  const signedIn = !!(token && user);
+  const isIn = !!(signedIn && user);
   // three things in the bar; the rest sit in "More" (and in the phone sheet)
-  const links = signedIn
+  const links = isIn
     ? [
         { to: '/courses', label: t('nav.courses'), icon: <BookOutlined /> },
         { to: '/planner', label: t('nav.planner'), icon: <CompassOutlined /> },
@@ -141,7 +141,7 @@ export default function Layout() {
         { to: '/cgpa', label: t('nav.cgpa'), icon: <CalculatorOutlined /> },
       ];
 
-  const more = signedIn
+  const more = isIn
     ? [
         { to: '/', label: t('nav.home'), icon: <HomeOutlined />, end: true },
         { to: '/cgpa', label: t('nav.cgpa'), icon: <CalculatorOutlined /> },
@@ -189,7 +189,7 @@ export default function Layout() {
             </button>
             <span className="only-wide"><LangButton /></span>
             <span className="only-wide"><ThemeButton /></span>
-            {signedIn ? (
+            {isIn ? (
               <>
                 <Notifications />
                 <span className="only-wide">
@@ -217,7 +217,7 @@ export default function Layout() {
           <div className="sheet rise">
             {[...more.slice(0, 1), ...links, ...more.slice(1)].map(navLink)}
             <hr className="divider" style={{ margin: '6px 0' }} />
-            {signedIn ? (
+            {isIn ? (
               <>
                 <NavLink to="/profile" className="nav-link"><UserOutlined /> {t('nav.profile')}</NavLink>
                 {user!.role === 'admin' && <NavLink to="/admin" className="nav-link"><DashboardOutlined /> {t('nav.admin')}</NavLink>}
@@ -253,7 +253,7 @@ export default function Layout() {
             <Link to="/courses" className="btn btn-quiet btn-sm">{t('nav.courses')}</Link>
             <Link to="/forum" className="btn btn-quiet btn-sm">{t('nav.forum')}</Link>
             <Link to="/cgpa" className="btn btn-quiet btn-sm">{t('nav.cgpa')}</Link>
-            {signedIn && <Link to="/planner" className="btn btn-quiet btn-sm">{t('nav.planner')}</Link>}
+            {isIn && <Link to="/planner" className="btn btn-quiet btn-sm">{t('nav.planner')}</Link>}
           </nav>
           <p className="muted small" style={{ flexBasis: '100%' }}>© {new Date().getFullYear()} {t('common.brandTop')} {t('common.brand')}. {t('footer.note')}</p>
           <p className="muted small" style={{ flexBasis: '100%', marginTop: 0 }}>{t('footer.madeBy')}</p>

@@ -383,6 +383,6 @@ function Dashboard() {
 }
 
 export default function Home() {
-  const { token, user } = useAuth();
-  return token && user ? <Dashboard /> : <Landing />;
+  const { signedIn, user } = useAuth();
+  return signedIn && user ? <Dashboard /> : <Landing />;
 }

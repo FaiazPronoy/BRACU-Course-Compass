@@ -37,7 +37,7 @@ export const playlistId = (url: string) => {
 
 function Comments({ review }: { review: Review }) {
   const { t, ago, errorText } = useLang();
-  const { token } = useAuth();
+  const { signedIn } = useAuth();
   const [items, setItems] = useState<ReviewComment[] | null>(null);
   const [text, setText] = useState('');
   const [editing, setEditing] = useState<{ id: string; text: string } | null>(null);
@@ -102,7 +102,7 @@ function Comments({ review }: { review: Review }) {
           </li>
         ))}
       </ul>
-      {token && (
+      {signedIn && (
         <form onSubmit={post} className="row" style={{ marginTop: 8, flexWrap: 'nowrap' }}>
           <label htmlFor={`nc-${review._id}`} className="sr-only">{t('review.comment')}</label>
           <input id={`nc-${review._id}`} className="field" value={text} maxLength={1000} placeholder={t('review.commentPh')} onChange={(e) => setText(e.target.value)} />
@@ -115,13 +115,13 @@ function Comments({ review }: { review: Review }) {
 
 function ReviewCard({ review, onEdit, onChanged }: { review: Review; onEdit: () => void; onChanged: () => void }) {
   const { t, num, ago, errorText } = useLang();
-  const { token, user } = useAuth();
+  const { signedIn, user } = useAuth();
   const navigate = useNavigate();
   const [helpful, setHelpful] = useState({ n: review.helpfulCount, mine: review.helpedByMe });
   const [showComments, setShowComments] = useState(false);
 
   const vote = async () => {
-    if (!token) return navigate('/login');
+    if (!signedIn) return navigate('/login');
     try {
       const { data } = await api.post(`/reviews/${review._id}/helpful`);
       setHelpful({ n: data.helpfulCount, mine: data.helpedByMe });
@@ -219,7 +219,7 @@ const programRules = (rules: TCourse['programPrerequisites']) => {
 export default function CourseDetail() {
   const { code = '' } = useParams();
   const { t, num, date } = useLang();
-  const { token } = useAuth();
+  const { signedIn } = useAuth();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const tab = (params.get('tab') as Tab) || 'overview';
@@ -252,8 +252,8 @@ export default function CourseDetail() {
   useEffect(loadReviews, [loadReviews]);
   useEffect(() => {
     if (tab === 'qa') api.get(`/threads?course=${code}`).then((r) => setThreads(r.data)).catch(() => setThreads([]));
-    if (tab === 'notes' && token) api.get(`/notes?course=${code}`).then((r) => setNotes(r.data)).catch(() => setNotes([]));
-  }, [tab, code, token]);
+    if (tab === 'notes' && signedIn) api.get(`/notes?course=${code}`).then((r) => setNotes(r.data)).catch(() => setNotes([]));
+  }, [tab, code, signedIn]);
 
   if (missing) {
     return (
@@ -269,14 +269,14 @@ export default function CourseDetail() {
   const tips = (reviews || []).filter((r) => r.tips).slice(0, 3);
 
   const toggleSave = async () => {
-    if (!token) return navigate('/login', { state: { from: `/courses/${code}` } });
+    if (!signedIn) return navigate('/login', { state: { from: `/courses/${code}` } });
     const { data } = await api.post(`/courses/${course.code}/save`);
     setCourse({ ...course, saved: data.saved });
     toast.success(t(data.saved ? 'courses.savedToast' : 'courses.unsavedToast', { code: course.code }));
   };
 
   const openReview = () => {
-    if (!token) return navigate('/login', { state: { from: `/courses/${code}?tab=reviews` } });
+    if (!signedIn) return navigate('/login', { state: { from: `/courses/${code}?tab=reviews` } });
     setForm({ open: true, editing: mine });
   };
 
@@ -287,7 +287,7 @@ export default function CourseDetail() {
     ['reviews', t('course.tabReviews'), s.reviews],
     ['qa', t('course.tabQa'), course.threads],
     ['resources', t('course.tabResources'), course.playlists.length + course.materials.length],
-    ...(token ? [['notes', t('course.tabNotes')] as [Tab, string]] : []),
+    ...(signedIn ? [['notes', t('course.tabNotes')] as [Tab, string]] : []),
   ];
 
   return (
@@ -329,7 +329,7 @@ export default function CourseDetail() {
             <button type="button" className="btn btn-line" onClick={toggleSave} aria-pressed={course.saved}>
               {course.saved ? <HeartFilled style={{ color: 'var(--coral)' }} /> : <HeartOutlined />} {course.saved ? t('courses.unsave') : t('courses.save')}
             </button>
-            {token && <Link to={`/planner?add=${course.code}`} className="btn btn-line"><CompassOutlined /> {t('course.addToPlan')}</Link>}
+            {signedIn && <Link to={`/planner?add=${course.code}`} className="btn btn-line"><CompassOutlined /> {t('course.addToPlan')}</Link>}
             <button type="button" className="btn btn-primary" onClick={openReview}><EditOutlined /> {mine ? t('course.editReview') : t('course.writeReview')}</button>
           </div>
         </div>
@@ -419,7 +419,7 @@ export default function CourseDetail() {
               </select>
             </div>
             <button type="button" className="btn btn-primary" onClick={openReview}>
-              <EditOutlined /> {token ? (mine ? t('course.editReview') : t('course.writeReview')) : t('review.signIn')}
+              <EditOutlined /> {signedIn ? (mine ? t('course.editReview') : t('course.writeReview')) : t('review.signIn')}
             </button>
           </div>
           {reviews === null ? <Loading /> : reviews.length === 0 ? (
@@ -438,7 +438,7 @@ export default function CourseDetail() {
         <section className="card pad">
           <div className="row" style={{ justifyContent: 'space-between', marginBottom: 6 }}>
             <h2 style={{ fontSize: '1.25rem' }}>{t('course.tabQa')}</h2>
-            <button type="button" className="btn btn-primary btn-sm" onClick={() => (token ? setAsking(true) : navigate('/login'))}>
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => (signedIn ? setAsking(true) : navigate('/login'))}>
               <PlusOutlined /> {t('course.askHere', { code: course.code })}
             </button>
           </div>
@@ -490,7 +490,7 @@ export default function CourseDetail() {
         </div>
       )}
 
-      {tab === 'notes' && token && (
+      {tab === 'notes' && signedIn && (
         <section className="card pad">
           <div className="row" style={{ justifyContent: 'space-between', marginBottom: 6 }}>
             <h2 style={{ fontSize: '1.25rem' }}>{t('course.myNotes')}</h2>

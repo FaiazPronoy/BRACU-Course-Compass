@@ -21,7 +21,7 @@ export default function Auth() {
   const location = useLocation();
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const { token } = useAuth();
+  const { signedIn } = useAuth();
   const [mode, setMode] = useState<'in' | 'up'>(params.get('mode') === 'signup' ? 'up' : 'in');
   const [form, setForm] = useState({ name: '', email: '', password: '', department: 'CSE' });
   const [error, setError] = useState('');
@@ -29,7 +29,7 @@ export default function Auth() {
 
   const from = inSite((location.state as { from?: string } | null)?.from);
 
-  if (token && !busy) {
+  if (signedIn && !busy) {
     return (
       <main className="page center" style={{ minHeight: '70vh', display: 'grid', placeItems: 'center' }}>
         <div>
@@ -47,7 +47,7 @@ export default function Auth() {
       const { data } = register
         ? await api.post('/auth/register', { ...form, email: email.trim() })
         : await api.post('/auth/login', { email: email.trim(), password });
-      dispatch(setUser({ token: data.token, user: data.user }));
+      dispatch(setUser(data.user));
       toast.success(register ? t('auth.helloNew') : t('auth.hello', { name: data.user.name.split(' ')[0] }));
       navigate(data.user.role === 'admin' && from === '/' ? '/admin' : from, { replace: true });
     } catch (err) {

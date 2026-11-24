@@ -25,7 +25,7 @@ function VoteButton({ votes, voted, mine, onVote }: { votes: number; voted: bool
 export default function Thread() {
   const { id = '' } = useParams();
   const { t, ago, errorText } = useLang();
-  const { token, user } = useAuth();
+  const { signedIn, user } = useAuth();
   const navigate = useNavigate();
   const [thread, setThread] = useState<(TThread & { answers: Answer[] }) | null>(null);
   const [missing, setMissing] = useState(false);
@@ -43,7 +43,7 @@ export default function Thread() {
   }
   if (!thread) return <div className="page"><Loading rows={3} /></div>;
 
-  const need = (fn: () => void) => () => (token ? fn() : navigate('/login', { state: { from: `/forum/${id}` } }));
+  const need = (fn: () => void) => () => (signedIn ? fn() : navigate('/login', { state: { from: `/forum/${id}` } }));
 
   const act = async (fn: () => Promise<unknown>, after?: string) => {
     try {
@@ -135,7 +135,7 @@ export default function Thread() {
         </div>
       )}
 
-      {token ? (
+      {signedIn ? (
         <form onSubmit={answer} className="card pad stack" style={{ marginTop: 20 }}>
           <label htmlFor="answer" className="label" style={{ fontSize: '1.05rem' }}>{t('forum.answer')}</label>
           <textarea id="answer" className="field" value={text} maxLength={4000} placeholder={t('forum.answerPh')} onChange={(e) => setText(e.target.value)} />

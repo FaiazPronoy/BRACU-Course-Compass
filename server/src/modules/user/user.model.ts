@@ -13,6 +13,8 @@ export interface IUser extends Document {
   studentId: string;
   bio: string;
   savedCourses: Types.ObjectId[];
+  tokenVersion?: number;
+  emailVerified?: boolean;
   createdAt?: Date;
   comparePassword(candidatePassword: string): Promise<boolean>;
 }
@@ -29,6 +31,10 @@ const UserSchema = new Schema<IUser>(
     studentId: { type: String, default: '', trim: true, maxlength: 12 },
     bio: { type: String, default: '', trim: true, maxlength: 300 },
     savedCourses: [{ type: Schema.Types.ObjectId, ref: 'Course' }],
+    // raised to end every session issued before it
+    tokenVersion: { type: Number, default: 0 },
+    // false until confirmed; missing on accounts older than this feature
+    emailVerified: { type: Boolean },
   },
   { timestamps: true }
 );
@@ -52,6 +58,7 @@ export const publicUser = (u: IUser) => ({
   department: u.department,
   studentId: u.studentId,
   bio: u.bio,
+  emailVerified: u.emailVerified !== false,
 });
 
 const User = mongoose.model<IUser>('User', UserSchema);
