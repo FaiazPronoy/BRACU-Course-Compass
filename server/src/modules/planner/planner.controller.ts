@@ -11,7 +11,7 @@ import Plan from './planner.model';
 const planFor = async (userId: unknown) =>
   (await Plan.findOne({ owner: userId })) || (await Plan.create({ owner: userId }));
 
-async function present(userId: unknown, program?: string) {
+export async function present(userId: unknown, program?: string) {
   const plan = await Plan.findOne({ owner: userId })
     .populate('semesters.courses', 'code title credits prerequisites recommended programPrerequisites')
     .lean();

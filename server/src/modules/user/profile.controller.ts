@@ -8,7 +8,9 @@ import Course from '../course/course.model';
 import Answer from '../forum/answer.model';
 import Thread from '../forum/thread.model';
 import Notification from '../notification/notification.model';
+import { present } from '../planner/planner.controller';
 import Plan from '../planner/planner.model';
+import { suggest } from '../../utils/suggest';
 import Review from '../review/review.model';
 import { CalendarEvent, Note, Todo } from '../study/study.model';
 import config from '../../config';
@@ -119,7 +121,36 @@ export const dashboard = async (req: Request, res: Response) => {
   // tasks with no deadline sort to the end rather than the start
   tasks.sort((a, b) => (a.deadline ? +a.deadline : Infinity) - (b.deadline ? +b.deadline : Infinity));
 
+  const inThreeDays = new Date(startOfToday.getTime() + 4 * 86400000);
+  const dueSoon = tasks.filter((t) => t.deadline && t.deadline >= startOfToday && t.deadline < inThreeDays).length
+    + events.filter((e) => e.date < inThreeDays).length;
+
+  const planned = await present(id, req.user.department);
+  const nextTerm = planned.semesters.find((s) => s.courses.length) ?? planned.semesters[0] ?? null;
+  const plannedCourses = planned.semesters.flatMap((s) => s.courses as any[]);
+  const passed = planned.records.filter((r: any) => r.counted && !['F', 'I', 'W'].includes(r.grade)).map((r: any) => r.code);
+
+  const catalogue = await Course.find({}, 'code title department prerequisites').lean();
+  const courseStats = await statsByCourse(catalogue.map((c) => c._id));
+  const suggestions = suggest(
+    catalogue.map((c) => ({
+      code: c.code, title: c.title, department: c.department, prerequisites: c.prerequisites as string[],
+      stats: courseStats.get(String(c._id)) || emptyStats,
+    })),
+    { passed, planned: plannedCourses.map((c) => c.code), saved: saved.map((c) => c.code), department: req.user.department },
+    4,
+  );
+
   res.json({
+    dueSoon,
+    term: nextTerm && {
+      name: nextTerm.name,
+      credits: nextTerm.credits,
+      courses: (nextTerm.courses as any[]).map((c) => ({ _id: c._id, code: c.code, title: c.title, credits: c.credits, missing: c.missing })),
+    },
+    plannedCount: plannedCourses.length,
+    missing: plannedCourses.filter((c) => c.missing.length).length,
+    suggestions,
     tasks: tasks.slice(0, 6),
     openTasks: tasks.length,
     overdue: tasks.filter((t) => t.deadline && t.deadline < startOfToday).length,

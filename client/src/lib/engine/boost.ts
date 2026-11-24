@@ -73,6 +73,42 @@ export function bestPlan(sums: Sums, pool: Candidate[], count: number): Plan {
   return { chosen, cgpa: gpaOf(after), exact: exactOf(after), steps };
 }
 
+/**
+ * The set of courses that adds the most grade points within a credit budget.
+ * This is 0/1 knapsack: taking the biggest gains first can waste credits, for
+ * example two 3 credit courses can beat one 4 credit course in a 6 credit budget.
+ * Time and memory are O(courses x budget), with credits in units of 0.5.
+ */
+export function bestWithinCredits(sums: Sums, pool: Candidate[], budget: number): Plan {
+  const units = (credits: number) => Math.ceil(credits * 2 - 1e-9);
+  const room = Math.max(0, Math.floor(budget * 2 + 1e-9));
+  const items = pool.filter((c) => c.gain > 0 && c.attempt.credits > 0 && units(c.attempt.credits) <= room);
+
+  // best[i][w]: the most points using the first i courses and at most w units
+  const best: number[][] = [new Array(room + 1).fill(0)];
+  items.forEach((c, i) => {
+    const size = units(c.attempt.credits);
+    best.push(best[i].map((skip, w) => (w >= size ? Math.max(skip, best[i][w - size] + c.gain) : skip)));
+  });
+
+  const chosen: Candidate[] = [];
+  let w = room;
+  for (let i = items.length; i > 0; i--) {
+    if (best[i][w] !== best[i - 1][w]) {
+      chosen.unshift(items[i - 1]);
+      w -= units(items[i - 1].attempt.credits);
+    }
+  }
+  const steps: Plan['steps'] = [];
+  let points = sums.points;
+  chosen.forEach((c, i) => {
+    points += c.gain;
+    steps.push({ count: i + 1, cgpa: gpaOf({ points, credits: sums.credits }) });
+  });
+  const after = { points, credits: sums.credits };
+  return { chosen, cgpa: gpaOf(after), exact: exactOf(after), steps };
+}
+
 export function scenarios(sums: Sums, all: Candidate[], count: number) {
   return {
     retakes: bestPlan(sums, all.filter((c) => c.kind === 'retake' && c.allowed === 'yes'), count),

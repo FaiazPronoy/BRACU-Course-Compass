@@ -31,6 +31,8 @@ export interface ParsedSheet {
   terms: SheetTerm[];
   // courses whose credits the sheet leaves out (an F or an I prints 0.00)
   guessed: string[];
+  // course codes found on the sheet whose credits or grade could not be read
+  skipped: string[];
 }
 
 const CODE = /^[A-Z]{3}\d{3}$/;
@@ -58,6 +60,7 @@ export const newId = () => `a${Date.now().toString(36)}${(counter++).toString(36
 export function parsePages(pages: TextCell[][]): ParsedSheet {
   const attempts: Attempt[] = [];
   const terms: SheetTerm[] = [];
+  const skipped: string[] = [];
   let semester = '';
   let program = '';
 
@@ -114,7 +117,10 @@ export function parsePages(pages: TextCell[][]): ParsedSheet {
       const row = cells.filter((c) => sameRow(c, cell));
       const credits = row.find((c) => c.x >= creditsX - 10 && c.x < gradeX - 5 && NUMBER.test(c.str));
       const gradeCell = row.find((c) => c.x >= gradeX - 5 && c.x < pointsX - 5 && GRADE.test(c.str));
-      if (!credits || !gradeCell) continue;
+      if (!credits || !gradeCell) {
+        skipped.push(`${cell.str}${semester ? ` (${semester})` : ''}`);
+        continue;
+      }
       const title = titleCells
         .filter((c) => {
           const nearest = anchors.reduce((best, a) => (Math.abs(a.y - c.y) < Math.abs(best.y - c.y) ? a : best));
@@ -128,7 +134,7 @@ export function parsePages(pages: TextCell[][]): ParsedSheet {
       attempts.push({ id: newId(), code: cell.str, title: titleCase(title), credits: Number(credits.str), grade, semester });
     }
   }
-  return { attempts, terms, program, guessed: fillMissingCredits(attempts, terms) };
+  return { attempts, terms, program, guessed: fillMissingCredits(attempts, terms), skipped };
 }
 
 // The credits column is credits *earned*, so an F or an I prints 0.00. The

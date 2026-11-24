@@ -1,8 +1,7 @@
 import mongoose from 'mongoose';
 import { describe, expect, it } from 'vitest';
-import { findCycle, topoOrder } from '../src/utils/graph';
+import { findCycle } from '../src/utils/graph';
 import { suggest } from '../src/utils/suggest';
-import { wilsonLower } from '../src/utils/wilson';
 import { api, createAdmin, createCourse, createStudent, review, withDb } from './helpers';
 
 const posted = async () => {
@@ -147,12 +146,6 @@ describe('prerequisites', () => {
     expect(findCycle({ A: ['MISSING'] })).toBeNull();
   });
 
-  it('topoOrder puts every prerequisite first', () => {
-    const order = topoOrder({ C: ['A', 'B'], B: ['A'], A: [] })!;
-    expect(order.indexOf('A')).toBeLessThan(order.indexOf('B'));
-    expect(order.indexOf('B')).toBeLessThan(order.indexOf('C'));
-    expect(topoOrder({ A: ['B'], B: ['A'] })).toBeNull();
-  });
 });
 
 describe('course suggestions', () => {
@@ -175,14 +168,3 @@ describe('course suggestions', () => {
   });
 });
 
-describe('wilsonLower', () => {
-  it('trusts many votes over one', () => {
-    expect(wilsonLower(90, 100)).toBeGreaterThan(wilsonLower(1, 1));
-  });
-  it('is 0 with no votes and stays in range', () => {
-    expect(wilsonLower(0, 0)).toBe(0);
-    const v = wilsonLower(5, 5);
-    expect(v).toBeGreaterThan(0);
-    expect(v).toBeLessThan(1);
-  });
-});

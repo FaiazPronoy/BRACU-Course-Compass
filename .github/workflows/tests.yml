@@ -20,6 +20,8 @@ jobs:
           cache: npm
           cache-dependency-path: server/package-lock.json
       - run: npm ci
+      # the parity test imports the client's grade engine
+      - run: npm audit --omit=dev --audit-level=high
       - run: npm test
       - run: npm run build
 
@@ -36,6 +38,8 @@ jobs:
           cache: npm
           cache-dependency-path: client/package-lock.json
       - run: npm ci
+      - run: node ../tools/check_engine.mjs
+      - run: npm audit --omit=dev --audit-level=high
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
