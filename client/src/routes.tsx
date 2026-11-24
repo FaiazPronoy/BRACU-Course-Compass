@@ -2,6 +2,7 @@ import { lazy, ReactNode, Suspense } from 'react';
 import { createBrowserRouter } from 'react-router-dom';
 import { Loading, RequireAuth } from './components/bits';
 import Layout from './components/Layout';
+import { ForgotPassword, ResetPassword, VerifyEmail } from './pages/AccountLink';
 import Auth from './pages/Auth';
 import CourseDetail from './pages/CourseDetail';
 import Courses from './pages/Courses';
@@ -24,6 +25,9 @@ const later = (page: ReactNode) => (
 
 const router = createBrowserRouter([
   { path: '/login', element: <Auth /> },
+  { path: '/verify', element: <VerifyEmail /> },
+  { path: '/forgot', element: <ForgotPassword /> },
+  { path: '/reset', element: <ResetPassword /> },
   {
     element: <Layout />,
     children: [

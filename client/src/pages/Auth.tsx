@@ -128,8 +128,10 @@ export default function Auth() {
                 </select>
               </div>
             )}
+            {mode === 'in' && <p className="small"><Link to="/forgot">{t('compass.forgot')}</Link></p>}
             {error && <p className="form-error" role="alert">{error}</p>}
-            <button type="submit" className="btn btn-primary btn-block" disabled={busy} style={{ minHeight: 50 }}>
+            <button type="submit" className="btn btn-primary btn-block" disabled={busy} aria-busy={busy} style={{ minHeight: 50 }}>
+              {busy && <span className="spinner" aria-hidden="true" />}
               {busy ? (mode === 'in' ? t('auth.signingIn') : t('auth.creating')) : mode === 'in' ? t('auth.submitIn') : t('auth.submitUp')}
             </button>
           </form>

@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import AskModal from '../components/AskModal';
 import { Avatar, CodeChip, Confirm, Empty, Loading } from '../components/bits';
+import ReportButton from '../components/ReportButton';
 import { useLang } from '../i18n/LangContext';
 import api from '../lib/api';
 import type { Answer, Thread as TThread } from '../lib/types';
@@ -80,14 +81,15 @@ export default function Thread() {
               <Avatar name={thread.author?.name} size={24} /> {thread.author?.name} · {ago(thread.createdAt)}
             </p>
             <p className="prose" style={{ marginTop: 14, whiteSpace: 'pre-line' }}>{thread.body}</p>
-            {(thread.mine || isAdmin) && (
-              <div className="row" style={{ marginTop: 14 }}>
-                {thread.mine && <button type="button" className="btn btn-quiet btn-sm" onClick={() => setEditingQ(true)}><EditOutlined /> {t('common.edit')}</button>}
+            <div className="row" style={{ marginTop: 14 }}>
+              {!thread.mine && <ReportButton type="thread" id={thread._id} />}
+              {thread.mine && <button type="button" className="btn btn-quiet btn-sm" onClick={() => setEditingQ(true)}><EditOutlined /> {t('common.edit')}</button>}
+              {(thread.mine || isAdmin) && (
                 <Confirm title={t('forum.deleteQ')} onConfirm={() => api.delete(`/threads/${id}`).then(() => navigate('/forum'))}>
                   <button type="button" className="btn btn-danger btn-sm"><DeleteOutlined /> {t('common.delete')}</button>
                 </Confirm>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </div>
       </article>
@@ -116,6 +118,7 @@ export default function Thread() {
                   <div className="row small muted" style={{ marginTop: 10 }}>
                     <Avatar name={a.author?.name} size={24} /> {a.author?.name} · {ago(a.createdAt)}
                     <span style={{ marginLeft: 'auto' }} />
+                    {!a.mine && <ReportButton type="answer" id={a._id} />}
                     {thread.mine && (
                       <button type="button" className={`btn btn-sm ${a.accepted ? 'btn-line' : 'btn-lime'}`} onClick={() => act(() => api.post(`/answers/${a._id}/accept`))}>
                         <CheckOutlined /> {a.accepted ? t('forum.unaccept') : t('forum.accept')}

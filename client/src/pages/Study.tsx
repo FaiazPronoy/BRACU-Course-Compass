@@ -22,6 +22,7 @@ import { Confirm, Empty, Loading, PageHead } from '../components/bits';
 import NoteEditor from '../components/NoteEditor';
 import { useLang } from '../i18n/LangContext';
 import api from '../lib/api';
+import { downloadIcs } from '../lib/ics';
 import type { CalendarEvent, CourseRef, EventKind, Note, Todo } from '../lib/types';
 import { dueLabel } from './Home';
 import { useLatest } from '../lib/useLatest';
@@ -202,6 +203,10 @@ function Calendar() {
             <button type="button" className="icon-btn" aria-label={t('study.prev')} onClick={() => setMonth(month.subtract(1, 'month'))}><LeftOutlined /></button>
             <button type="button" className="btn btn-line btn-sm" onClick={() => { setMonth(dayjs().startOf('month')); setPicked(dayjs().startOf('day')); }}>{t('study.today')}</button>
             <button type="button" className="icon-btn" aria-label={t('study.next')} onClick={() => setMonth(month.add(1, 'month'))}><RightOutlined /></button>
+            <button type="button" className="btn btn-quiet btn-sm" disabled={!events.length}
+              onClick={() => downloadIcs(events.map((e) => ({ id: e._id, title: e.title, date: dayjs(e.date).format('YYYY-MM-DD') + 'T00:00:00.000Z', time: e.time })))}>
+              {t('compass.addToCalendar')}
+            </button>
           </div>
         </div>
         <div role="grid" aria-label={date(month.toDate(), 'MMMM YYYY')} style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 4 }}>

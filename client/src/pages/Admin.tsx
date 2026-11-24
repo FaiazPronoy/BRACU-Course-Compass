@@ -4,6 +4,7 @@ import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Avatar, CodeChip, Confirm, Loading, PageHead } from '../components/bits';
+import { AuditTab, ReportsTab } from '../components/ModerationTabs';
 import { useLang } from '../i18n/LangContext';
 import api from '../lib/api';
 import type { Course, CourseRef, Link as TLink } from '../lib/types';
@@ -293,13 +294,15 @@ export default function Admin() {
     <div className="page">
       <PageHead title={t('admin.title')} />
       <div className="tabs" role="tablist" style={{ marginBottom: 22 }}>
-        {[['overview', 'admin.tabOverview'], ['courses', 'admin.tabCourses'], ['users', 'admin.tabUsers']].map(([k, label]) => (
+        {[['overview', 'admin.tabOverview'], ['reports', 'compass.tabReports'], ['courses', 'admin.tabCourses'], ['users', 'admin.tabUsers'], ['audit', 'compass.tabAudit']].map(([k, label]) => (
           <button key={k} type="button" role="tab" className="tab" aria-selected={tab === k} onClick={() => setParams(k === 'overview' ? {} : { tab: k }, { replace: true })}>{t(label)}</button>
         ))}
       </div>
       {tab === 'overview' && <OverviewTab />}
       {tab === 'courses' && <CoursesTab />}
       {tab === 'users' && <UsersTab />}
+      {tab === 'reports' && <ReportsTab />}
+      {tab === 'audit' && <AuditTab />}
     </div>
   );
 }

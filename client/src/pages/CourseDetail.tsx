@@ -21,6 +21,7 @@ import AskModal from '../components/AskModal';
 import { Avatar, CodeChip, Confirm, Empty, Loading, Meter, Stars } from '../components/bits';
 import ReviewForm from '../components/ReviewForm';
 import ThreadRow from '../components/ThreadRow';
+import ReportButton from '../components/ReportButton';
 import { useLang } from '../i18n/LangContext';
 import api from '../lib/api';
 import { GRADES, withPoints } from '../lib/grades';
@@ -173,6 +174,7 @@ function ReviewCard({ review, onEdit, onChanged }: { review: Review; onEdit: () 
           <MessageOutlined /> {t('review.comments')} · {num(review.comments)}
         </button>
         <span style={{ marginLeft: 'auto' }} />
+        {!review.mine && <ReportButton type="review" id={review._id} />}
         {review.mine && (
           <button type="button" className="btn btn-quiet btn-sm" onClick={onEdit}><EditOutlined /> {t('common.edit')}</button>
         )}

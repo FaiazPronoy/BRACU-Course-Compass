@@ -1,4 +1,5 @@
 export interface User {
+  emailVerified?: boolean;
   _id: string;
   name: string;
   email: string;

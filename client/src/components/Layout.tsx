@@ -23,7 +23,8 @@ import type { Notification } from '../lib/types';
 import { logout, updateUser } from '../redux/features/auth/authSlice';
 import { inSite } from '../lib/paths';
 import { useAppDispatch, useAuth } from '../redux/store';
-import { Avatar, Brand, LangButton, ThemeButton } from './bits';
+import { useTheme } from '../theme/ThemeContext';
+import { Avatar, Brand, LangButton } from './bits';
 import CommandPalette from './CommandPalette';
 
 function Notifications() {
@@ -98,6 +99,7 @@ export default function Layout() {
   const location = useLocation();
   const [sheet, setSheet] = useState(false);
   const [palette, setPalette] = useState(false);
+  const { dark, toggle: toggleTheme } = useTheme();
 
   useEffect(() => {
     if (!signedIn) return;
@@ -123,6 +125,12 @@ export default function Layout() {
 
   const signOut = async () => {
     await api.post('/auth/logout').catch(() => {});
+    dispatch(logout());
+    navigate('/');
+  };
+
+  const signOutEverywhere = async () => {
+    await api.post('/auth/logout-all').catch(() => {});
     dispatch(logout());
     navigate('/');
   };
@@ -154,6 +162,7 @@ export default function Layout() {
     { key: 'profile', icon: <UserOutlined />, label: t('nav.profile'), onClick: () => navigate('/profile') },
     ...(user?.role === 'admin' ? [{ key: 'admin', icon: <DashboardOutlined />, label: t('nav.admin'), onClick: () => navigate('/admin') }] : []),
     { type: 'divider' as const },
+    { key: 'all', icon: <LogoutOutlined />, label: t('compass.signOutAll'), onClick: signOutEverywhere },
     { key: 'out', icon: <LogoutOutlined />, label: t('common.signOut'), danger: true, onClick: signOut },
   ];
 
@@ -170,7 +179,7 @@ export default function Layout() {
       <div className="topbar">
         <nav className="nav" aria-label={t('nav.main')}>
           <Brand />
-          <div className="nav-links">
+          <div className={isIn ? 'nav-links signed-in' : 'nav-links'}>
             {links.map(navLink)}
             {more.length > 0 && (
               <Dropdown menu={{ items: moreItems }} trigger={['click']}>
@@ -188,7 +197,6 @@ export default function Layout() {
               <SearchOutlined />
             </button>
             <span className="only-wide"><LangButton /></span>
-            <span className="only-wide"><ThemeButton /></span>
             {isIn ? (
               <>
                 <Notifications />
@@ -233,15 +241,43 @@ export default function Layout() {
             )}
             <div className="row" style={{ padding: '4px 4px 0' }}>
               <LangButton />
-              <ThemeButton />
             </div>
           </div>
         )}
       </div>
 
-      <main id="main">
-        <Outlet />
-      </main>
+      <div className={isIn ? 'shell' : undefined}>
+        {isIn && (
+          <aside className="side" aria-label={t('nav.main')}>
+            <NavLink to="/" end className={({ isActive }) => `side-link${isActive ? ' active' : ''}`}><HomeOutlined /> {t('nav.home')}</NavLink>
+            {[
+              ['compass.find', [['/courses', 'nav.courses', <BookOutlined key="c" />], ['/forum', 'nav.forum', <MessageOutlined key="f" />]]],
+              ['compass.plan', [['/planner', 'nav.planner', <CompassOutlined key="p" />], ['/cgpa', 'nav.cgpa', <CalculatorOutlined key="g" />]]],
+              ['compass.desk', [['/study', 'nav.study', <CalendarOutlined key="s" />], ['/profile', 'nav.profile', <UserOutlined key="u" />]]],
+              ...(user?.role === 'admin' ? [['nav.admin', [['/admin', 'nav.admin', <DashboardOutlined key="a" />]]]] : []),
+            ].map(([group, items]) => (
+              <div key={group as string} className="side-group">
+                <p>{t(group as string)}</p>
+                {(items as [string, string, React.ReactNode][]).map(([to, label, icon]) => (
+                  <NavLink key={to} to={to} className={({ isActive }) => `side-link${isActive ? ' active' : ''}`}>{icon} {t(label)}</NavLink>
+                ))}
+              </div>
+            ))}
+          </aside>
+        )}
+        <main id="main">
+          <Outlet />
+        </main>
+      </div>
+
+      {isIn && (
+        <nav className="bottom-bar" aria-label={t('nav.main')}>
+          <NavLink to="/" end><HomeOutlined /><span>{t('nav.home')}</span></NavLink>
+          <NavLink to="/courses"><BookOutlined /><span>{t('nav.courses')}</span></NavLink>
+          <NavLink to="/planner"><CompassOutlined /><span>{t('nav.planner')}</span></NavLink>
+          <NavLink to="/study"><CalendarOutlined /><span>{t('nav.study')}</span></NavLink>
+        </nav>
+      )}
 
       <footer style={{ borderTop: '1px solid var(--line)', background: 'var(--surface)' }}>
         <div className="page" style={{ paddingTop: 28, paddingBottom: 28, display: 'flex', gap: 20, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -257,6 +293,7 @@ export default function Layout() {
           </nav>
           <p className="muted small" style={{ flexBasis: '100%' }}>© {new Date().getFullYear()} {t('common.brandTop')} {t('common.brand')}. {t('footer.note')}</p>
           <p className="muted small" style={{ flexBasis: '100%', marginTop: 0 }}>{t('footer.madeBy')}</p>
+          <button type="button" className="text-link small" onClick={toggleTheme}>{dark ? t('compass.switchLight') : t('compass.switchDark')}</button>
         </div>
       </footer>
 

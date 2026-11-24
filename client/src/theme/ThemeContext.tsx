@@ -32,9 +32,9 @@ const tokens = (dark: boolean) => ({
     colorBorder: dark ? '#4A3570' : '#CFB8EF',
     colorBorderSecondary: dark ? '#33254F' : '#E6D8F8',
     colorTextPlaceholder: dark ? '#9C95BD' : '#6A6485',
-    borderRadius: 12,
+    borderRadius: 8,
     controlHeight: 44,
-    fontFamily: "'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', 'Anek Bangla', system-ui, sans-serif",
+    fontFamily: "'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', 'Mina', system-ui, sans-serif",
     fontSize: 15,
   },
 });
