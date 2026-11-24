@@ -28,7 +28,11 @@ export async function setup({ provide }: any) {
       throw new Error(`port ${PORT} is already in use; set TEST_PORT or stop that process`);
     }
   } catch (err: any) {
-    if (err.message?.includes('already in use')) throw err;
+    if (err.message?.includes('already in use')) {
+      // vitest 5 can hide a setup error behind "No test files found", so say it plainly first
+      console.error(`\n[globalSetup] ${err.message}\n`);
+      throw err;
+    }
   }
 
   // a busy laptop can take longer than the 10 second default to start mongod
