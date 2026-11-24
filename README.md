@@ -57,15 +57,18 @@ a CGPA calculator and a study desk, all in one place.
 - Notes with a rich text editor that save as you type and print to PDF
 - Watch a course's YouTube playlist next to your notes
 - Focus timer (25 / 5 / 15 minutes)
+- Export your calendar to any calendar app
 
 **Dashboard and profile**
-- Home page shows what is due, saved courses, recent notes and your CGPA
+- A working compass that points at what needs you most
+- What is due, your planned courses, suggested next courses and recent notes
 - Profile with department, student ID and bio
 
 **Admin**
 - Overview of accounts, reviews and questions, and remove anything harmful
 - Add and edit courses, prerequisites and study links
 - Make another user an admin
+- Review reported posts, with a full audit log
 
 ---
 
@@ -77,10 +80,10 @@ a CGPA calculator and a study desk, all in one place.
 | Design | Ant Design 5, custom CSS, Quill, dayjs |
 | Backend | Node.js, Express, TypeScript, Mongoose, zod |
 | Database | MongoDB |
-| Login | JWT, bcrypt, lockout after wrong passwords |
+| Login | JWT in an httpOnly cookie, bcrypt, lockout, email confirmation, password reset |
 | Tests | Vitest with an in-memory MongoDB, Playwright |
 
-Fonts: Bricolage Grotesque, Atkinson Hyperlegible Next, JetBrains Mono and Anek Bangla.
+Fonts: Hanken Grotesk, Atkinson Hyperlegible Next, Source Code Pro and Mina.
 
 ---
 
@@ -141,7 +144,8 @@ Copy `server/.env.example` to `server/.env`. The `.env` file is never committed.
 
 ## Tests
 
-- `cd server && npm test` runs **168 tests** against the real server and an in-memory database
+- `cd server && npm test` runs **211 tests** against the real server and an in-memory database
+- `cd client && npm test` runs **82 tests** on the grade engine, the compass and calendar export
 - They cover login, who can edit what, reviews, Q&A, the planner and the CGPA rules
 - `tools/browser_checks.py` opens every page as a visitor, a student and the admin, in both themes and both languages
 
@@ -171,6 +175,12 @@ client/src/
   i18n/          English and Bangla text
 tools/           browser checks
 ```
+
+---
+
+## Engineering docs
+
+Requirements, architecture, data model, security, testing and a viva guide are in [docs/engineering](docs/engineering).
 
 ---
 
