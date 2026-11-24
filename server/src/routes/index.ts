@@ -4,6 +4,7 @@ import catchAsync from '../utils/catchAsync';
 import * as admin from '../modules/admin/admin.controller';
 import * as course from '../modules/course/course.controller';
 import * as forum from '../modules/forum/forum.controller';
+import * as moderation from '../modules/moderation/moderation.controller';
 import * as notification from '../modules/notification/notification.controller';
 import * as planner from '../modules/planner/planner.controller';
 import * as review from '../modules/review/review.controller';
@@ -92,5 +93,9 @@ router.delete('/planner/records/:id', signedIn, h(planner.removeRecord));
 router.get('/admin/overview', adminOnly, h(admin.overview));
 router.get('/admin/users', adminOnly, h(admin.listUsers));
 router.patch('/admin/users/:id/role', adminOnly, h(admin.setRole));
+router.post('/reports', signedIn, verifiedEmail, h(moderation.createReport));
+router.get('/admin/reports', adminOnly, h(moderation.listReports));
+router.post('/admin/reports/:id/resolve', adminOnly, h(moderation.resolveReport));
+router.get('/admin/audit', adminOnly, h(moderation.listAudit));
 
 export default router;

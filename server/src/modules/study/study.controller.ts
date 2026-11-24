@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import httpStatus from 'http-status';
+import sanitizeHtml from 'sanitize-html';
 import { z } from 'zod';
 import AppError from '../../errors/AppError';
 import { mustBeId } from '../../utils/ownership';
@@ -24,6 +25,15 @@ const courseRef = z
   });
 
 const day = z.coerce.date({ error: 'Pick a date.' });
+
+// Only what the note editor's toolbar can produce survives.
+const cleanNote = (html: string) => sanitizeHtml(html, {
+  allowedTags: ['p', 'br', 'h2', 'h3', 'strong', 'em', 'u', 's', 'ol', 'ul', 'li', 'pre', 'code', 'blockquote', 'a', 'span', 'div'],
+  allowedAttributes: { a: ['href', 'target', 'rel'], li: ['data-list', 'class'], div: ['class', 'data-language'], pre: ['class', 'data-language'], span: ['class', 'contenteditable'], p: ['class'] },
+  allowedClasses: { '*': ['ql-*'] },
+  allowedSchemes: ['http', 'https', 'mailto'],
+  transformTags: { a: sanitizeHtml.simpleTransform('a', { rel: 'noopener noreferrer', target: '_blank' }) },
+});
 
 function personal(model: any, schema: z.ZodObject<any>, sort: Record<string, 1 | -1>, what: string) {
   const load = async (req: Request) => {
@@ -94,7 +104,7 @@ export const notes = personal(
   Note,
   z.object({
     title: z.string().trim().min(1, 'Give the note a title.').max(120),
-    content: z.string().max(200000, 'That note is too long to save.').default(''),
+    content: z.string().max(200000, 'That note is too long to save.').default('').transform(cleanNote),
     course: courseRef,
     playlist: z.string().trim().max(500).default(''),
   }),

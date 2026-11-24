@@ -3,6 +3,7 @@ import httpStatus from 'http-status';
 import { z } from 'zod';
 import AppError from '../../errors/AppError';
 import { assertCanDelete, assertCanEdit, isOwner, mustBeId } from '../../utils/ownership';
+import { pageOf, setTotal } from '../../utils/paginate';
 import { escapeRegex, findCourse } from '../course/course.controller';
 import Course from '../course/course.model';
 import { notify } from '../notification/notification.controller';
@@ -35,18 +36,36 @@ export const listThreads = async (req: Request, res: Response) => {
     filter.$or = [{ title: re }, { body: re }];
   }
 
-  const sort = String(req.query.sort || 'newest');
-  const threads = await Thread.find(filter)
-    .sort({ createdAt: -1 })
-    .limit(100)
-    .populate('author', 'name department')
-    .populate('course', 'code title')
-    .lean();
+  // sorted in the database, so "top" means top of everything and not of the newest page
+  const orders: Record<string, Record<string, 1 | -1>> = {
+    newest: { createdAt: -1, _id: -1 },
+    top: { voteCount: -1, createdAt: -1, _id: -1 },
+    unanswered: { answerCount: 1, createdAt: -1, _id: -1 },
+  };
+  const order = orders[String(req.query.sort)] ?? orders.newest;
+  const { limit, skip } = pageOf(req, 100);
+  const [found, total] = await Promise.all([
+    Thread.aggregate([
+      { $match: filter },
+      { $addFields: { voteCount: { $size: { $ifNull: ['$upvotes', []] } } } },
+      { $sort: order },
+      { $skip: skip },
+      { $limit: limit },
+      { $project: { voteCount: 0 } },
+    ]),
+    Thread.countDocuments(filter),
+  ]);
+  const threads = await Thread.populate(found, [
+    { path: 'author', select: 'name department' },
+    { path: 'course', select: 'code title' },
+  ]);
+  setTotal(res, total);
+  res.json(threads.map((t) => shapeThread(t, req.user?._id)));
+};
 
-  const rows = threads.map((t) => shapeThread(t, req.user?._id));
-  if (sort === 'top') rows.sort((a, b) => b.votes - a.votes);
-  if (sort === 'unanswered') rows.sort((a, b) => a.answerCount - b.answerCount);
-  res.json(rows);
+// counted from the rows, so a failed request can never leave the number wrong
+const syncAnswerCount = async (thread: unknown) => {
+  await Thread.updateOne({ _id: thread }, { answerCount: await Answer.countDocuments({ thread }) });
 };
 
 const threadSchema = z.object({
@@ -140,7 +159,7 @@ export const addAnswer = async (req: Request, res: Response) => {
   const thread = await loadThread(req.params.id);
   const { text } = answerSchema.parse(req.body);
   const answer = await Answer.create({ thread: thread._id, author: req.user._id, text });
-  await Thread.updateOne({ _id: thread._id }, { $inc: { answerCount: 1 } });
+  await syncAnswerCount(thread._id);
   await notify(thread.author, req.user, 'answer', thread.title, `/forum/${thread._id}`);
   res.status(201).json(answer);
 };
@@ -165,7 +184,7 @@ export const deleteAnswer = async (req: Request, res: Response) => {
   assertCanDelete(answer, req.user);
   await answer.deleteOne();
   await Thread.updateOne({ _id: answer.thread, acceptedAnswer: answer._id }, { acceptedAnswer: null });
-  await Thread.updateOne({ _id: answer.thread }, { $inc: { answerCount: -1 } });
+  await syncAnswerCount(answer.thread);
   res.json({ message: 'Answer removed' });
 };
 

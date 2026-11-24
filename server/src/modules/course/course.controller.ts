@@ -3,6 +3,7 @@ import httpStatus from 'http-status';
 import mongoose from 'mongoose';
 import { z } from 'zod';
 import AppError from '../../errors/AppError';
+import { findCycle, Graph } from '../../utils/graph';
 import Course from './course.model';
 import Review from '../review/review.model';
 import ReviewComment from '../review/reviewComment.model';
@@ -153,9 +154,21 @@ const notItself = (body: z.infer<typeof courseSchema>) => {
   }
 };
 
+// a loop such as A needs B, B needs A would make both courses impossible to take
+const noLoop = async (body: z.infer<typeof courseSchema>, oldCode?: string) => {
+  const graph: Graph = {};
+  for (const c of await Course.find({}, 'code prerequisites').lean()) {
+    if (c.code !== oldCode) graph[c.code] = (c.prerequisites as string[]).map((p) => (p === oldCode ? body.code : p));
+  }
+  graph[body.code] = body.prerequisites;
+  const loop = findCycle(graph);
+  if (loop) throw new AppError(httpStatus.BAD_REQUEST, `Those prerequisites make a loop: ${loop.join(' needs ')}.`);
+};
+
 export const createCourse = async (req: Request, res: Response) => {
   const body = courseSchema.parse(req.body);
   notItself(body);
+  await noLoop(body);
   if (await Course.exists({ code: body.code })) {
     throw new AppError(httpStatus.CONFLICT, `${body.code} is already in the catalogue.`);
   }
@@ -167,6 +180,7 @@ export const updateCourse = async (req: Request, res: Response) => {
   const course = await findCourse(req.params.key);
   const body = courseSchema.parse(req.body);
   notItself(body);
+  await noLoop(body, course.code);
   if (body.code !== course.code) {
     if (await Course.exists({ code: body.code })) {
       throw new AppError(httpStatus.CONFLICT, `${body.code} is already in the catalogue.`);

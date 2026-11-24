@@ -4,6 +4,7 @@ import { z } from 'zod';
 import AppError from '../../errors/AppError';
 import { GRADES, SEMESTER } from '../../utils/grades';
 import { assertCanDelete, assertCanEdit, isOwner, mustBeId } from '../../utils/ownership';
+import { pageOf, setTotal } from '../../utils/paginate';
 import { findCourse } from '../course/course.controller';
 import { notify } from '../notification/notification.controller';
 import Review from './review.model';
@@ -58,7 +59,9 @@ export const listReviews = async (req: Request, res: Response) => {
     lowest: (a, b) => a.rating - b.rating,
   };
   rows.sort(by[sort] || by.helpful);
-  res.json(rows);
+  const { limit, skip } = pageOf(req, 100);
+  setTotal(res, rows.length);
+  res.json(rows.slice(skip, skip + limit));
 };
 
 export const recentReviews = async (req: Request, res: Response) => {

@@ -31,7 +31,8 @@ export async function setup({ provide }: any) {
     if (err.message?.includes('already in use')) throw err;
   }
 
-  mongo = await MongoMemoryServer.create();
+  // a busy laptop can take longer than the 10 second default to start mongod
+  mongo = await MongoMemoryServer.create({ instance: { launchTimeout: 60000 } });
   const uri = mongo.getUri('coursecompass_test');
   provide('mongoUri', uri);
   provide('baseUrl', `http://localhost:${PORT}/api/v1`);

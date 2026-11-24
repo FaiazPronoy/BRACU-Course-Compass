@@ -8,6 +8,7 @@ import Answer from '../forum/answer.model';
 import Thread from '../forum/thread.model';
 import Review from '../review/review.model';
 import ReviewComment from '../review/reviewComment.model';
+import { audit } from '../moderation/moderation.model';
 import User from '../user/user.model';
 
 export const publicStats = async (req: Request, res: Response) => {
@@ -71,5 +72,6 @@ export const setRole = async (req: Request, res: Response) => {
   }
   const user = await User.findByIdAndUpdate(req.params.id, { role }, { new: true });
   if (!user) throw new AppError(httpStatus.NOT_FOUND, 'That account does not exist.');
+  await audit(req.user, 'role_changed', user._id, `to ${role}`);
   res.json({ _id: user._id, role: user.role });
 };

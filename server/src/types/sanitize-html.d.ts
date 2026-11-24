@@ -1,4 +1,8 @@
 ﻿declare module 'sanitize-html' {
-  const sanitizeHtml: (html: string, options?: Record<string, unknown>) => string;
+  interface SanitizeHtml {
+    (html: string, options?: Record<string, unknown>): string;
+    simpleTransform(tag: string, attributes: Record<string, string>): unknown;
+  }
+  const sanitizeHtml: SanitizeHtml;
   export default sanitizeHtml;
 }
