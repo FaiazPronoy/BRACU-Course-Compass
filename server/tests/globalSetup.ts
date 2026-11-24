@@ -65,16 +65,31 @@ export async function setup({ provide }: any) {
     }
   );
 
-  await waitForServer(`http://localhost:${PORT}/`);
+  try {
+    await waitForServer(`http://localhost:${PORT}/`);
+  } catch (err) {
+    // never leave a half-started server holding the port for the next run
+    await teardown();
+    throw err;
+  }
+}
+
+// waits for the kill to finish, or the next run finds the port still taken
+function stopServer(): Promise<void> {
+  const pid = server?.pid;
+  if (!pid) return Promise.resolve();
+  if (process.platform !== 'win32') {
+    try { process.kill(-pid, 'SIGTERM'); } catch { /* already gone */ }
+    return Promise.resolve();
+  }
+  return new Promise((done) => {
+    const kill = spawn('taskkill', ['/pid', String(pid), '/T', '/F'], { stdio: 'ignore' });
+    kill.on('exit', () => done());
+    kill.on('error', () => done());
+  });
 }
 
 export async function teardown() {
-  if (server?.pid) {
-    if (process.platform === 'win32') {
-      spawn('taskkill', ['/pid', String(server.pid), '/T', '/F'], { stdio: 'ignore' });
-    } else {
-      process.kill(-server.pid, 'SIGTERM');
-    }
-  }
+  await stopServer();
   if (mongo) await mongo.stop();
 }

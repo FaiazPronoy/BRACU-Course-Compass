@@ -23,7 +23,7 @@ Checked against the code on 24 November 2026, on branch `complete-v3`.
 - `sanitize-html` 2.18 pulls in an ES-only parser that crashes CommonJS on Node 20, so `htmlparser2` is pinned to 10 through `overrides`.
 - Test port 3100 clashed with Docker on this machine, so `TEST_PORT` was added.
 - A note made without a title was saved as "Untitled note" in the language the page was in, so English readers saw Bangla. The title is now stored empty and each reader sees the label in their own language.
-- Open: on this machine `vitest run` began reporting "No test files found" (hidden behind a source-map crash) after a full 212-test pass. Not yet explained.
+- Tests reported "No test files found". The real cause was a test server left running from an earlier run: teardown started `taskkill` without waiting for it, and a failed setup never cleaned up, so the next run found the port taken. Vitest hid that message behind a crash in its own stack-trace code. Teardown now waits for the kill, and a failed setup stops the server before it gives up.
 
 ## Not built
 
