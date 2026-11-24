@@ -2,6 +2,8 @@ import { MongoMemoryServer } from 'mongodb-memory-server';
 import { spawn, ChildProcess } from 'child_process';
 
 const serverDir = process.cwd();
+// another app on the machine may already hold the default port
+const PORT = process.env.TEST_PORT || '3100';
 
 let mongo: MongoMemoryServer;
 let server: ChildProcess;
@@ -21,9 +23,9 @@ async function waitForServer(url: string, timeoutMs = 40000) {
 
 export async function setup({ provide }: any) {
   try {
-    const stale = await fetch('http://localhost:3100/');
+    const stale = await fetch(`http://localhost:${PORT}/`);
     if (stale.ok) {
-      throw new Error('port 3100 is already in use; stop that process before running the tests');
+      throw new Error(`port ${PORT} is already in use; set TEST_PORT or stop that process`);
     }
   } catch (err: any) {
     if (err.message?.includes('already in use')) throw err;
@@ -32,7 +34,7 @@ export async function setup({ provide }: any) {
   mongo = await MongoMemoryServer.create();
   const uri = mongo.getUri('coursecompass_test');
   provide('mongoUri', uri);
-  provide('baseUrl', 'http://localhost:3100/api/v1');
+  provide('baseUrl', `http://localhost:${PORT}/api/v1`);
 
   server = spawn(
     process.platform === 'win32' ? 'npx.cmd' : 'npx',
@@ -42,7 +44,7 @@ export async function setup({ provide }: any) {
       env: {
         ...process.env,
         DATABASE_URL: uri,
-        PORT: '3100',
+        PORT,
         NODE_ENV: 'test',
         JWT_ACCESS_SECRET: 'test-access-secret',
         JWT_REFRESH_SECRET: 'test-refresh-secret',
@@ -57,7 +59,7 @@ export async function setup({ provide }: any) {
     }
   );
 
-  await waitForServer('http://localhost:3100/');
+  await waitForServer(`http://localhost:${PORT}/`);
 }
 
 export async function teardown() {
