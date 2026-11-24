@@ -29,11 +29,12 @@ a CGPA calculator and a study desk, all in one place.
 - Search by code or name, or press `Ctrl K` anywhere
 - Filter by department, sort by rating or "easiest first"
 - Each course shows its rating, difficulty, workload, grade spread and prerequisites
+- Compare two courses side by side
 
 **Reviews**
 - Rate a course, name the faculty, share your grade and leave tips
 - One review per course per student, editable later
-- Mark reviews as helpful and comment on them
+- Mark reviews as helpful, comment on them, and report anything harmful
 
 **Q&A**
 - Ask a question about a course

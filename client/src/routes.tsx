@@ -5,6 +5,7 @@ import Layout from './components/Layout';
 import { ForgotPassword, ResetPassword, VerifyEmail } from './pages/AccountLink';
 import Auth from './pages/Auth';
 import CourseDetail from './pages/CourseDetail';
+import Compare from './pages/Compare';
 import Courses from './pages/Courses';
 import Faculty from './pages/Faculty';
 import Forum from './pages/Forum';
@@ -34,6 +35,7 @@ const router = createBrowserRouter([
       { path: '/', element: <Home /> },
       { path: '/courses', element: <Courses /> },
       { path: '/courses/:code', element: <CourseDetail /> },
+      { path: '/compare', element: <Compare /> },
       { path: '/faculty/:initials', element: <Faculty /> },
       { path: '/watch', element: later(<Watch />) },
       { path: '/forum', element: <Forum /> },

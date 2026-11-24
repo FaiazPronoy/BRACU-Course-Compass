@@ -92,6 +92,7 @@ function Comments({ review }: { review: Review }) {
                 <p className="prose">{c.text}</p>
               )}
             </div>
+            {!c.mine && <span style={{ alignSelf: 'flex-start' }}><ReportButton type="comment" id={c._id} /></span>}
             {c.mine && editing?.id !== c._id && (
               <span className="row" style={{ gap: 0, alignSelf: 'flex-start' }}>
                 <button type="button" className="icon-btn" aria-label={t('common.edit')} onClick={() => setEditing({ id: c._id, text: c.text })}><EditOutlined /></button>
@@ -332,6 +333,7 @@ export default function CourseDetail() {
               {course.saved ? <HeartFilled style={{ color: 'var(--coral)' }} /> : <HeartOutlined />} {course.saved ? t('courses.unsave') : t('courses.save')}
             </button>
             {signedIn && <Link to={`/planner?add=${course.code}`} className="btn btn-line"><CompassOutlined /> {t('course.addToPlan')}</Link>}
+            <Link to={`/compare?a=${course.code}`} className="btn btn-line">{t('compare.action')}</Link>
             <button type="button" className="btn btn-primary" onClick={openReview}><EditOutlined /> {mine ? t('course.editReview') : t('course.writeReview')}</button>
           </div>
         </div>

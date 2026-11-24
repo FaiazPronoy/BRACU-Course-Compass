@@ -25,4 +25,9 @@ Checked against the code on 24 November 2026, on branch `complete-v3`.
 
 ## Not built
 
-Degree progress (needs verified requirement data), a drawn prerequisite graph, course compare, full-text search, notification preferences, routine `.ics`, flashcards. Comment reports exist in the API, but comments have no report button yet.
+Degree progress (needs verified requirement data), a drawn prerequisite graph, full-text search, notification preferences, routine `.ics` (deadline `.ics` export exists), flashcards.
+
+## Added in the second pass
+
+- Course compare at `/compare?a=CSE220&b=CSE221`: credits, rating, difficulty, workload, review count, prerequisites, what each course opens and the most reviewed faculty, side by side, in English and Bangla. It reads the same `/courses/:code` endpoint as the course page, so no new server code.
+- Review comments by other students now carry a report button (type `comment`), which feeds the existing moderation queue.
