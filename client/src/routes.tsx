@@ -42,7 +42,7 @@ const router = createBrowserRouter([
       { path: '/forum/:id', element: <Thread /> },
       { path: '/study', element: <RequireAuth>{later(<Study />)}</RequireAuth> },
       { path: '/cgpa', element: later(<Cgpa />) },
-      { path: '/planner', element: <RequireAuth><Planner /></RequireAuth> },
+      { path: '/planner', element: <Planner /> },
       { path: '/profile', element: <RequireAuth><Profile /></RequireAuth> },
       { path: '/admin', element: <RequireAuth admin>{later(<Admin />)}</RequireAuth> },
       { path: '*', element: <NotFound /> },

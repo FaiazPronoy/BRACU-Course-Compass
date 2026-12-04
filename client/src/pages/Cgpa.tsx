@@ -19,7 +19,7 @@ import {
 import { checkSheet, FIGURES, ParsedSheet, readGradeSheet } from '../lib/engine/gradesheet';
 import { detectProgram, programByCode, PROGRAMS } from '../lib/engine/programs';
 import { gradeCounts, planTarget } from '../lib/engine/targets';
-import { recentSemesters, withPoints } from '../lib/grades';
+import { currentSemester, recentSemesters, withPoints } from '../lib/grades';
 import { sampleTranscript } from '../lib/sample';
 import type { CourseRef, GradeRecord } from '../lib/types';
 import { useTranscript } from '../lib/useTranscript';
@@ -700,7 +700,7 @@ function statusOf(c: Candidate, next: string, t: (k: string, v?: Record<string, 
   return { tone: 'coral', text: t('cgpa.st_repeatedOnce') };
 }
 
-function RepeatTab({ attempts, next, setNext, latest }: { attempts: Attempt[]; next: string; setNext: (s: string) => void; latest: string }) {
+function RepeatTab({ attempts, next, setNext, earliest }: { attempts: Attempt[]; next: string; setNext: (s: string) => void; earliest: string }) {
   const { t, num, lang } = useLang();
   const said = (g: LetterGrade) => (lang === 'bn' ? withPoints(g, num) : `${g.startsWith('A') ? 'an' : 'a'} ${withPoints(g, num)}`);
   const [scope, setScope] = useState<'window' | 'all'>('window');
@@ -721,7 +721,7 @@ function RepeatTab({ attempts, next, setNext, latest }: { attempts: Attempt[]; n
   const change = plan.cgpa !== null ? diff(plan.cgpa, s.cgpa) : 0;
   const chosen = pool.filter((c) => picked[c.attempt.id]);
   const mine = cgpaWithGains(s.sums, chosen.map((c) => gainFor(c.attempt, picked[c.attempt.id]!)));
-  const options = [0, 1, 2, 3].map((i) => semesterName(semesterIndex(latest) + 1 + i));
+  const options = [0, 1, 2, 3].map((i) => semesterName(semesterIndex(earliest) + i));
 
   return (
     <div className="stack" style={{ '--gap': '18px' } as React.CSSProperties}>
@@ -1092,7 +1092,10 @@ export default function Cgpa() {
 
   const go = (next: Tab) => setParams(next === 'overview' ? {} : { tab: next }, { replace: true });
   const latest = termRows.length ? termRows[termRows.length - 1].semester : null;
-  const next = nextPick && latest && semesterIndex(nextPick) > semesterIndex(latest) ? nextPick : latest ? nextSemester(latest) : null;
+  // the semester after the last graded one, but never one that has already started
+  const upcoming = nextSemester(currentSemester());
+  const earliest = latest ? semesterName(Math.max(semesterIndex(nextSemester(latest)), semesterIndex(upcoming))) : null;
+  const next = nextPick && earliest && semesterIndex(nextPick) >= semesterIndex(earliest) ? nextPick : earliest;
   const sandbox = cgpaOfRows(rows);
   const base = totals(attempts).exact;
   const dirty = sandbox.exact != null && base != null && Math.abs(sandbox.exact - base) > 1e-9;
@@ -1116,7 +1119,7 @@ export default function Cgpa() {
 
   return (
     <div className="page">
-      <PageHead eyebrow={t('cgpa.eyebrow')} title={t('cgpa.title')} lead={t('cgpa.lead')} />
+      <PageHead title={t('cgpa.title')} lead={t('cgpa.lead')} />
       <p className="small" style={{ marginTop: -8, marginBottom: 20 }}>
         <a href="https://faiazpronoy.github.io/BRACU-CGPA-Analyzer/" target="_blank" rel="noopener">{t('cgpa.analyzerLink')}</a>
       </p>
@@ -1145,7 +1148,7 @@ export default function Cgpa() {
           )}
           {tab === 'transcript' && <TranscriptTab records={records} attempts={attempts} catalogue={catalogue} add={add} remove={remove} replaceAll={replaceAll} clear={clear} onUpload={(parsed, file) => setSheet({ parsed, file })} />}
           {tab === 'whatif' && <WhatIfTab attempts={attempts} rows={rows} setRows={setRows} />}
-          {tab === 'repeat' && (has && next && latest ? <RepeatTab attempts={attempts} next={next} setNext={setNextPick} latest={latest} /> : <Empty title={t('cgpa.emptyTitle')} text={t('cgpa.emptyText')} />)}
+          {tab === 'repeat' && (has && next && earliest ? <RepeatTab attempts={attempts} next={next} setNext={setNextPick} earliest={earliest} /> : <Empty title={t('cgpa.emptyTitle')} text={t('cgpa.emptyText')} />)}
           {tab === 'target' && (
             <div className="stack" style={{ '--gap': '18px' } as React.CSSProperties}>
               {has && next && <TargetTab attempts={attempts} next={next} needed={program.needed} onRepeat={() => go('repeat')} />}

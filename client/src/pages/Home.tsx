@@ -51,7 +51,7 @@ function Landing() {
   const search = (e: FormEvent) => {
     e.preventDefault();
     const code = q.trim().toUpperCase().replace(/\s+/g, '');
-    if (/^[A-Z]{3}\d{3}$/.test(code)) return navigate(`/courses/${code}`);
+    if (/^[A-Z]{2,3}\d{3}$/.test(code)) return navigate(`/courses/${code}`);
     const next = new URLSearchParams();
     if (q.trim()) next.set('search', q.trim());
     if (dept) next.set('dept', dept);

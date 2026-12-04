@@ -82,6 +82,7 @@ for (const [path, handlers] of [['todos', todos], ['events', events], ['notes', 
 
 router.get('/planner', signedIn, h(planner.getPlan));
 router.post('/planner/semesters', signedIn, h(planner.addSemester));
+router.put('/planner/semesters', signedIn, h(planner.saveSemesters));
 router.delete('/planner/semesters/:id', signedIn, h(planner.removeSemester));
 router.post('/planner/semesters/:id/courses', signedIn, h(planner.planCourse));
 router.delete('/planner/semesters/:id/courses/:courseId', signedIn, h(planner.unplanCourse));

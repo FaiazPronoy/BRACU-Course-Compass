@@ -1,25 +1,29 @@
-import { CalculatorOutlined, CheckCircleFilled, CloseOutlined, DeleteOutlined, PlusOutlined, WarningFilled } from '@ant-design/icons';
-import { Select } from 'antd';
-import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
+import { CalculatorOutlined, CheckCircleFilled, CloseOutlined, DeleteOutlined, DownloadOutlined, LoadingOutlined, PlusOutlined, UploadOutlined, WarningFilled } from '@ant-design/icons';
+import { Popconfirm, Select } from 'antd';
+import { ChangeEvent, FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Confirm, Empty, Loading, PageHead } from '../components/bits';
+import { CatalogueCourse, DegreeProgress, DegreeState, LoadChip, NextSemester, ProgramPicker, Roadmap, useDegree } from '../components/DegreePlanner';
 import RoutineBuilder from '../components/RoutineBuilder';
 import { useLang } from '../i18n/LangContext';
 import api from '../lib/api';
 import { currentSemester, TERMS } from '../lib/grades';
-import type { CourseRef, Plan } from '../lib/types';
+import { creditsOf, load, maxCourses } from '../lib/degree';
+import { accountStore, browserStore, PlanStore } from '../lib/planStore';
+import type { Plan } from '../lib/types';
 import { useLatest } from '../lib/useLatest';
+import { useAuth } from '../redux/store';
 
 function useCourses() {
-  const [courses, setCourses] = useState<(CourseRef & { credits: number })[]>([]);
+  const [courses, setCourses] = useState<CatalogueCourse[]>([]);
   useEffect(() => {
     api.get('/courses').then((r) => setCourses(r.data)).catch(() => {});
   }, []);
   return courses;
 }
 
-function SemesterPlan({ plan, setPlan, courses }: { plan: Plan; setPlan: (p: Plan) => void; courses: CourseRef[] }) {
+function SemesterPlan({ plan, setPlan, courses, degree, store }: { plan: Plan; setPlan: (p: Plan) => void; courses: CatalogueCourse[]; degree: DegreeState; store: PlanStore }) {
   const { t, num, errorText } = useLang();
   const [params, setParams] = useSearchParams();
   const year = new Date().getFullYear();
@@ -27,9 +31,9 @@ function SemesterPlan({ plan, setPlan, courses }: { plan: Plan; setPlan: (p: Pla
   const [termYear, setTermYear] = useState(year + (new Date().getMonth() >= 8 ? 1 : 0));
   const pending = useRef(params.get('add'));
 
-  const call = async (fn: () => Promise<{ data: Plan }>, ok?: string) => {
+  const call = async (fn: () => Promise<Plan>, ok?: string) => {
     try {
-      const { data } = await fn();
+      const data = await fn();
       setPlan(data);
       if (ok) toast.success(ok);
     } catch (err) {
@@ -37,10 +41,10 @@ function SemesterPlan({ plan, setPlan, courses }: { plan: Plan; setPlan: (p: Pla
     }
   };
 
-  const latest = useLatest({ plan, call, setParams, t, errorText });
+  const latest = useLatest({ plan, call, setParams, t, errorText, store });
 
   useEffect(() => {
-    const { plan, call, setParams, t, errorText } = latest.current;
+    const { plan, call, setParams, t, errorText, store } = latest.current;
     const code = pending.current;
     if (!code) return;
     pending.current = null;
@@ -50,24 +54,29 @@ function SemesterPlan({ plan, setPlan, courses }: { plan: Plan; setPlan: (p: Pla
     (async () => {
       let first = plan.semesters[0];
       if (!first) {
-        const { data } = await api.post('/planner/semesters', { name: currentSemester() }).catch((err) => {
+        const data = await store.addSemester(currentSemester()).catch((err) => {
           toast.error(errorText(err));
-          return { data: null };
+          return null;
         });
         if (!data) return;
         first = data.semesters[0];
       }
-      call(() => api.post(`/planner/semesters/${first._id}/courses`, { course: code }), `${code} → ${first.name}`);
+      call(() => store.addCourse(first._id, code), `${code} → ${first.name}`);
     })();
   }, [latest]);
 
   const addSemester = (e: FormEvent) => {
     e.preventDefault();
-    call(() => api.post('/planner/semesters', { name: `${term} ${termYear}` }));
+    call(() => store.addSemester(`${term} ${termYear}`));
   };
 
   const planned = new Set(plan.semesters.flatMap((s) => s.courses.map((c) => c.code)));
   const passed = new Set(plan.records.filter((r) => r.counted && !['F', 'I', 'W'].includes(r.grade)).map((r) => r.code));
+  // which semester of the degree each planned term is, for the five-course rule
+  const nth = (name: string) => {
+    const i = degree.ctx.planned.findIndex((x) => x.name === name);
+    return i < 0 ? null : degree.ctx.finished + 1 + i;
+  };
   const options = courses.filter((c) => !planned.has(c.code) && !passed.has(c.code)).map((c) => ({ value: c.code, label: `${c.code} · ${c.title}` }));
 
   return (
@@ -88,18 +97,27 @@ function SemesterPlan({ plan, setPlan, courses }: { plan: Plan; setPlan: (p: Pla
         <Empty title={t('planner.noSemesters')} text={t('planner.noSemestersText')} />
       ) : (
         <div className="grid grid-2">
-          {plan.semesters.map((s) => (
+          {plan.semesters.map((s) => {
+            const n = nth(s.name);
+            const seats = n ? maxCourses(n, plan.summary.cgpa) : 4;
+            const l = load(s.courses.map((c) => ({ code: c.code, credits: c.credits ?? creditsOf(c.code) })));
+            return (
             <section key={s._id} className="card pad" aria-labelledby={`sem-${s._id}`}>
               <div className="row" style={{ justifyContent: 'space-between' }}>
                 <h2 id={`sem-${s._id}`} style={{ fontSize: '1.25rem' }}>{s.name}</h2>
                 <div className="row" style={{ gap: 4 }}>
-                  <span className={`tag ${s.credits > 12 ? 'amber' : 'violet'}`}>{t('planner.creditsTotal', { n: s.credits })}</span>
-                  <Confirm title={t('planner.removeQ', { name: s.name })} onConfirm={() => call(() => api.delete(`/planner/semesters/${s._id}`))}>
+                  {s.courses.length > 0 && <LoadChip load={l} />}
+                  <span className={`tag ${s.courses.length > seats ? 'amber' : 'violet'}`}>{t('planner.creditsTotal', { n: num(s.credits) })}</span>
+                  <Confirm title={t('planner.removeQ', { name: s.name })} onConfirm={() => call(() => store.removeSemester(s._id))}>
                     <button type="button" className="icon-btn" aria-label={`${t('planner.removeSemester')}: ${s.name}`}><DeleteOutlined /></button>
                   </Confirm>
                 </div>
               </div>
-              {s.credits > 12 && <p className="small" style={{ color: 'var(--amber)', marginTop: 6 }}>{t('planner.heavy')}</p>}
+              {s.courses.length > seats && (
+                <p className="small" style={{ color: 'var(--amber)', marginTop: 6 }}>
+                  {seats === 4 ? t('planner.tooMany', { n: num(n ?? 1) }) : t('planner.tooManyFive')}
+                </p>
+              )}
               <ul className="list-plain" style={{ marginTop: 8 }}>
                 {s.courses.map((c) => (
                   <li key={c._id} className="link-row" style={{ alignItems: 'flex-start' }}>
@@ -117,31 +135,134 @@ function SemesterPlan({ plan, setPlan, courses }: { plan: Plan; setPlan: (p: Pla
                     </span>
                     <span className="small muted">{num(c.credits)}</span>
                     <button type="button" className="icon-btn" aria-label={`${t('common.remove')}: ${c.code}`}
-                      onClick={() => call(() => api.delete(`/planner/semesters/${s._id}/courses/${c._id}`))}><CloseOutlined /></button>
+                      onClick={() => call(() => store.removeCourse(s._id, c._id))}><CloseOutlined /></button>
                   </li>
                 ))}
               </ul>
               <label htmlFor={`add-${s._id}`} className="sr-only">{t('planner.addCourse')}</label>
               <Select id={`add-${s._id}`} showSearch optionFilterProp="label" style={{ width: '100%', marginTop: 10 }} placeholder={t('planner.addCoursePh')}
-                value={null} options={options} onChange={(v) => call(() => api.post(`/planner/semesters/${s._id}/courses`, { course: v }))} />
+                value={null as string | null} options={options} onChange={(v: string) => call(() => store.addCourse(s._id, v))} />
             </section>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>
   );
 }
 
+const TABS = ['semesters', 'degree', 'next', 'road'] as const;
+type Tab = (typeof TABS)[number];
+
+interface SavedPlan {
+  app: 'course-compass';
+  version: 1;
+  program: string;
+  semesters: { name: string; courses: string[] }[];
+  records?: { code: string; title: string; credits: number; grade: string; semester: string }[];
+}
+
+function PlanFile({ plan, setPlan, program, store }: { plan: Plan; setPlan: (p: Plan) => void; program: string; store: PlanStore }) {
+  const { t, errorText } = useLang();
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+
+  const save = () => {
+    const data: SavedPlan = {
+      app: 'course-compass',
+      version: 1,
+      program,
+      semesters: plan.semesters.map((s) => ({ name: s.name, courses: s.courses.map((c) => c.code) })),
+      records: plan.records.map(({ code, title, credits, grade, semester }) => ({ code, title, credits, grade, semester })),
+    };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: 'course-compass-plan.json' });
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const load = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setBusy(true);
+    try {
+      let data: SavedPlan;
+      try {
+        data = JSON.parse(await file.text());
+      } catch {
+        throw new Error(t('planner.badFile'));
+      }
+      if (data?.app !== 'course-compass' || !Array.isArray(data.semesters)) throw new Error(t('planner.badFile'));
+      if (data.records?.length) await store.saveRecords(data.records);
+      const next = await store.saveSemesters('replace', data.semesters);
+      setPlan(next);
+      toast.success(t('planner.imported'));
+    } catch (err) {
+      toast.error(err instanceof Error && !('response' in err) ? err.message : errorText(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="row" style={{ gap: 6 }}>
+      <button type="button" className="btn btn-line btn-sm" onClick={save}><DownloadOutlined /> {t('planner.export')}</button>
+      <Popconfirm title={t('planner.importQ')} okText={t('planner.chooseFile')} cancelText={t('common.cancel')} onConfirm={() => input.current?.click()}>
+        <button type="button" className="btn btn-line btn-sm" disabled={busy}>{busy ? <LoadingOutlined /> : <UploadOutlined />} {t('planner.import')}</button>
+      </Popconfirm>
+      <input ref={input} type="file" accept="application/json,.json" hidden onChange={load} />
+    </div>
+  );
+}
+
+function PlannerBody({ plan, setPlan, courses, store }: { plan: Plan; setPlan: (p: Plan) => void; courses: CatalogueCourse[]; store: PlanStore }) {
+  const { t } = useLang();
+  const [params, setParams] = useSearchParams();
+  const degree = useDegree(plan, courses);
+  const tab: Tab = (TABS as readonly string[]).includes(params.get('tab') ?? '') ? (params.get('tab') as Tab) : 'semesters';
+
+  return (
+    <>
+      <div className="row" style={{ justifyContent: 'space-between', gap: 12, marginBottom: 14 }}>
+        <ProgramPicker state={degree} />
+        <PlanFile plan={plan} setPlan={setPlan} program={degree.program} store={store} />
+      </div>
+      <div className="tabs scroll-tabs" role="tablist" style={{ marginBottom: 20 }}>
+        {TABS.map((k) => (
+          <button key={k} type="button" role="tab" className="tab" aria-selected={tab === k}
+            onClick={() => setParams(k === 'semesters' ? {} : { tab: k }, { replace: true })}>{t(`planner.tab_${k}`)}</button>
+        ))}
+      </div>
+      {tab === 'semesters' && (
+        <>
+          <SemesterPlan plan={plan} setPlan={setPlan} courses={courses} degree={degree} store={store} />
+          <div style={{ marginTop: 28 }}>
+            <RoutineBuilder codes={plan.semesters.flatMap((sem) => sem.courses.map((c) => c.code))} />
+          </div>
+        </>
+      )}
+      {tab === 'degree' && <DegreeProgress state={degree} />}
+      {tab === 'next' && <NextSemester state={degree} setPlan={setPlan} store={store} />}
+      {tab === 'road' && <Roadmap state={degree} setPlan={setPlan} store={store} />}
+    </>
+  );
+}
+
 export default function Planner() {
   const { t, num } = useLang();
   const [params] = useSearchParams();
+  const { signedIn } = useAuth();
   const [plan, setPlan] = useState<Plan | null>(null);
   const courses = useCourses();
+  // signed in: the plan is on the account; otherwise it lives in this browser
+  const store = useMemo(() => (signedIn ? accountStore : browserStore(courses)), [signedIn, courses]);
 
-  const load = useCallback(() => {
-    api.get('/planner').then((r) => setPlan(r.data)).catch(() => {});
-  }, []);
-  useEffect(load, [load]);
+  const loadPlan = useCallback(() => {
+    if (!signedIn && !courses.length) return;
+    store.load().then(setPlan).catch(() => {});
+  }, [store, signedIn, courses.length]);
+  useEffect(loadPlan, [loadPlan]);
 
   if (params.get('tab') === 'grades') return <Navigate to="/cgpa" replace />;
   if (!plan) return <div className="page"><Loading rows={3} /></div>;
@@ -168,11 +289,12 @@ export default function Planner() {
         </div>
       </div>
 
-      <SemesterPlan plan={plan} setPlan={setPlan} courses={courses} />
-
-      <div style={{ marginTop: 28 }}>
-        <RoutineBuilder codes={plan.semesters.flatMap((sem) => sem.courses.map((c) => c.code))} />
-      </div>
+      {store.saved === 'browser' && (
+        <p className="card pad small" style={{ marginBottom: 18 }}>
+          {t('planner.guest')} <Link to="/login" state={{ from: '/planner' }}>{t('planner.guestSignIn')}</Link>
+        </p>
+      )}
+      <PlannerBody plan={plan} setPlan={setPlan} courses={courses} store={store} />
     </div>
   );
 }

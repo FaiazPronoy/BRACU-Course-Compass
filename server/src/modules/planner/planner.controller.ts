@@ -107,6 +107,52 @@ export const unplanCourse = async (req: Request, res: Response) => {
   res.json(await present(req.user._id, req.user.department));
 };
 
+const bulkSchema = z.object({
+  // replace: the whole plan becomes these semesters (an import). set: only these semesters change.
+  mode: z.enum(['replace', 'set']).default('set'),
+  semesters: z
+    .array(
+      z.object({
+        name: z.string().trim().regex(SEMESTER, 'Semester looks like Fall 2026.'),
+        courses: z
+          .array(z.string().trim().toUpperCase().regex(COURSE_CODE, 'A course code looks like CSE220.'))
+          .max(7, 'Seven courses is the most one semester can hold.'),
+      })
+    )
+    .max(16, 'That is enough semesters for one degree.'),
+});
+
+/** Write several semesters at once: used to apply a suggested plan or to import a saved one. */
+export const saveSemesters = async (req: Request, res: Response) => {
+  const { mode, semesters } = bulkSchema.parse(req.body);
+  const names = semesters.map((s) => s.name);
+  if (new Set(names).size !== names.length) throw new AppError(httpStatus.BAD_REQUEST, 'A semester appears twice.');
+  const codes = [...new Set(semesters.flatMap((s) => s.courses))];
+  const found = await Course.find({ code: { $in: codes } }, '_id code').lean();
+  const idOf = new Map(found.map((c) => [c.code, c._id]));
+  const unknown = codes.filter((c) => !idOf.has(c));
+  if (unknown.length) throw new AppError(httpStatus.BAD_REQUEST, `Not in the catalogue: ${unknown.join(', ')}.`);
+
+  const plan = await planFor(req.user._id);
+  const passed = new Set(plan.records.filter((r) => !['F', 'I', 'W'].includes(r.grade)).map((r) => r.code));
+  if (mode === 'replace') plan.semesters = [] as any;
+
+  // a course sits in one semester only, so the new placement wins over an old one
+  const moving = new Set(codes.map((c) => String(idOf.get(c))));
+  plan.semesters.forEach((s: any) => {
+    if (!names.includes(s.name)) s.courses = s.courses.filter((c: unknown) => !moving.has(String(c)));
+  });
+  for (const s of semesters) {
+    const ids = [...new Set(s.courses)].filter((c) => !passed.has(c)).map((c) => idOf.get(c));
+    const existing = plan.semesters.find((x) => x.name === s.name);
+    if (existing) existing.courses = ids as any;
+    else plan.semesters.push({ name: s.name, courses: ids as any });
+  }
+  if (plan.semesters.length > 16) throw new AppError(httpStatus.BAD_REQUEST, 'That is enough semesters for one degree.');
+  await plan.save();
+  res.json(await present(req.user._id, req.user.department));
+};
+
 const recordSchema = z.object({
   code: z.string().trim().toUpperCase().regex(COURSE_CODE, 'A course code looks like CSE220.'),
   title: z.string().trim().max(120).optional(),

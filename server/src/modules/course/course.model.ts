@@ -10,7 +10,7 @@ const linkSchema = new Schema(
 
 const courseSchema = new Schema(
   {
-    code: { type: String, required: true, unique: true, uppercase: true, trim: true, match: /^[A-Z]{3}\d{3}$/ },
+    code: { type: String, required: true, unique: true, uppercase: true, trim: true, match: /^[A-Z]{2,3}\d{3}$/ },
     title: { type: String, required: true, trim: true, maxlength: 120 },
     department: { type: String, required: true, uppercase: true, trim: true, maxlength: 6 },
     credits: { type: Number, default: 3, min: 0, max: 6 },

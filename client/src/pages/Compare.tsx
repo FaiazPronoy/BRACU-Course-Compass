@@ -5,7 +5,7 @@ import { useLang } from '../i18n/LangContext';
 import api from '../lib/api';
 import type { CourseDetail } from '../lib/types';
 
-const CODE = /^[A-Z]{3}\d{3}$/;
+const CODE = /^[A-Z]{2,3}\d{3}$/;
 
 /** Two courses side by side, from the same data the course pages show. */
 export default function Compare() {

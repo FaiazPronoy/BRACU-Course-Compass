@@ -1,4 +1,6 @@
+import { semesterIndex, semesterName } from './engine/grades';
 import type { Attempt, Grade } from './engine/grades';
+import { currentSemester } from './grades';
 import { newId } from './engine/gradesheet';
 
 // A made-up CSE student, so anyone can try every page with one click. It has
@@ -50,5 +52,9 @@ const rows: [string, string, number, Grade, string][] = [
   ['CSE420', 'Compiler Design', 3, 'A-', 'Spring 2026'],
 ];
 
-export const sampleTranscript = (): Attempt[] =>
-  rows.map(([code, title, credits, grade, semester]) => ({ id: newId(), code, title, credits, grade, semester }));
+// written as if the last semester were Spring 2026; the rows move with the
+// calendar so the last one is always the semester running now
+export const sampleTranscript = (now = new Date()): Attempt[] => {
+  const shift = semesterIndex(currentSemester(now)) - semesterIndex('Spring 2026');
+  return rows.map(([code, title, credits, grade, semester]) => ({ id: newId(), code, title, credits, grade, semester: semesterName(semesterIndex(semester) + shift) }));
+};

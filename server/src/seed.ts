@@ -120,6 +120,8 @@ async function seed() {
         { $set: { recommended: [], programPrerequisites: [], ...rules }, $setOnInsert: { playlists, materials, description } },
         { upsert: true }
       );
+      // early GenEd entries had a stand-in description; swap it for the real one, never an edited one
+      await Course.updateOne({ code: rules.code, description: /^One of the approved GenEd courses/ }, { $set: { description } });
     }
     console.log(`Catalogue up to date: ${courses.length} courses.`);
     await mongoose.disconnect();

@@ -56,7 +56,7 @@ def crawl(context, who, limit=70):
         if url in seen:
             continue
         seen.add(url)
-        shape = re.sub(r"/[0-9a-f]{24}|/[A-Z]{3}\d{3}", "/:id", urlparse(url).path) + (urlparse(url).query and "?" + re.sub(r"=[^&]*", "", urlparse(url).query))
+        shape = re.sub(r"/[0-9a-f]{24}|/[A-Z]{2,3}\d{3}", "/:id", urlparse(url).path) + (urlparse(url).query and "?" + re.sub(r"=[^&]*", "", urlparse(url).query))
         per_shape[shape] = per_shape.get(shape, 0) + 1
         if per_shape[shape] > 2:
             continue
@@ -219,7 +219,7 @@ def main():
         check("a student asking for the admin screens is sent home", urlparse(page.url).path == "/", page.url)
         page.goto(BASE + "/no-such-page")
         settle(page)
-        check("an unknown address shows the not found page", "wandered off the map" in page.inner_text("main"))
+        check("an unknown address shows the not found page", "Page not found" in page.inner_text("main"))
         page.close()
 
         print("\n=== contrast, WCAG AA ===")

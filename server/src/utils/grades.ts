@@ -23,7 +23,7 @@ export const NON_GPA = ['P', 'I', 'W'];
 export const GRADES = [...Object.keys(GRADE_POINTS), ...NON_GPA] as [string, ...string[]];
 
 export const SEMESTER = /^(Spring|Summer|Fall) 20\d{2}$/;
-export const COURSE_CODE = /^[A-Z]{3}\d{3}$/;
+export const COURSE_CODE = /^[A-Z]{2,3}\d{3}$/;
 
 const TERM_ORDER: Record<string, number> = { Spring: 0, Summer: 1, Fall: 2 };
 export const semesterKey = (name?: string) => {

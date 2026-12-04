@@ -129,7 +129,7 @@ const link = z.object({
     .refine((u) => /^https?:\/\//i.test(u), 'Links need to start with http:// or https://'),
 });
 
-const code = z.string().trim().toUpperCase().regex(/^[A-Z]{3}\d{3}$/, 'A course code looks like CSE220.');
+const code = z.string().trim().toUpperCase().regex(/^[A-Z]{2,3}\d{3}$/, 'A course code looks like CSE220.');
 
 export const courseSchema = z.object({
   code,

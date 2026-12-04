@@ -35,7 +35,7 @@ export interface ParsedSheet {
   skipped: string[];
 }
 
-const CODE = /^[A-Z]{3}\d{3}$/;
+const CODE = /^[A-Z]{2,3}\d{3}$/;
 const NUMBER = /^\d+\.\d{2}$/;
 const GRADE = /^(A\+|A-|A|B\+|B-|B|C\+|C-|C|D\+|D-|D|F|P|I|W)(\s*\((NT|RP|RT)\))?$/;
 

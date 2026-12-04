@@ -76,10 +76,6 @@
 html {
   -webkit-text-size-adjust: 100%;
   background-color: var(--ground);
-  background-image:
-    radial-gradient(900px 540px at 0% 0%, var(--glow-a), transparent 65%),
-    radial-gradient(800px 520px at 100% 6%, var(--glow-b), transparent 62%),
-    radial-gradient(1000px 700px at 50% 100%, var(--glow-c), transparent 65%);
   min-height: 100%;
 }
 
@@ -1796,3 +1792,41 @@ a.ruled-main { color: var(--ink); text-decoration: none; }
 .compare-table th, .compare-table td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 .compare-table tbody th { width: 30%; color: var(--ink-2); font-weight: 600; }
 .table-scroll { overflow-x: auto; }
+
+/* degree progress and roadmap */
+.deg-bar {
+  display: flex;
+  height: 10px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: var(--sunken);
+  overflow: hidden;
+}
+.deg-bar i { height: 100%; }
+.deg-bar i.on, .deg-key.on { background: var(--violet); }
+.deg-bar i.next, .deg-key.next { background: var(--line-2); }
+.deg-key {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  vertical-align: -1px;
+}
+.deg-road {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.deg-option { display: flex; flex-direction: column; }
+.deg-option > .row:last-child { margin-top: auto !important; padding-top: 12px; }
+
+/* touch screens: every control in the planner is at least 44px to tap */
+@media (pointer: coarse) {
+  .icon-btn { width: 44px; height: 44px; }
+  .deg-select.ant-select, .deg-select .ant-select-selector { min-height: 44px !important; }
+  .deg-select .ant-select-selector { align-items: center; }
+  select.field { min-height: 44px; }
+  .btn, .tab { min-height: 44px; }
+}

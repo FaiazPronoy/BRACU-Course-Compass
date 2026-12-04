@@ -24,6 +24,7 @@ import ThreadRow from '../components/ThreadRow';
 import ReportButton from '../components/ReportButton';
 import { useLang } from '../i18n/LangContext';
 import api from '../lib/api';
+import { SCORE_KEYS, scoresOf } from '../lib/courseScores';
 import { GRADES, withPoints } from '../lib/grades';
 import type { CourseDetail as TCourse, Note, Review, ReviewComment, Thread } from '../lib/types';
 import { useAuth } from '../redux/store';
@@ -211,6 +212,33 @@ function GradeBars({ grades }: { grades: Record<string, number> }) {
   );
 }
 
+/** Senior students' estimate of how hard the course is, out of 10, kept beside the review ratings. */
+function Difficulty({ code }: { code: string }) {
+  const { t, num } = useLang();
+  const s = scoresOf(code);
+  if (!s) return null;
+  return (
+    <section className="card pad" aria-labelledby="course-scores">
+      <h2 id="course-scores" style={{ fontSize: '1.15rem' }}>{t('course.scoresTitle')}</h2>
+      <p style={{ margin: '6px 0 12px' }}>
+        <strong style={{ fontSize: '1.6rem' }}>{num(s.difficulty, 1)}</strong> <span className="muted">/ {num(10)}</span>
+      </p>
+      <ul className="list-plain" style={{ display: 'grid', gap: 8 }}>
+        {SCORE_KEYS.map((k) => (
+          <li key={k} className="row" style={{ gap: 10, border: 0, flexWrap: 'nowrap' }}>
+            <span className="small" style={{ width: 110 }}>{t(`course.score_${k}`)}</span>
+            <span style={{ flex: 1, height: 8, borderRadius: 4, background: 'var(--sunken)' }} aria-hidden="true">
+              <span style={{ display: 'block', height: '100%', width: `${s[k] * 10}%`, borderRadius: 4, background: s[k] >= 7.5 ? 'var(--coral)' : 'var(--violet)' }} />
+            </span>
+            <span className="small muted" style={{ width: 30, textAlign: 'right' }}>{num(s[k], 1)}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="small muted" style={{ marginTop: 10 }}>{t('course.scoresNote')}</p>
+    </section>
+  );
+}
+
 type Tab = 'overview' | 'reviews' | 'qa' | 'resources' | 'notes';
 
 const programRules = (rules: TCourse['programPrerequisites']) => {
@@ -380,6 +408,7 @@ export default function CourseDetail() {
             </section>
           </div>
           <aside className="stack" style={{ '--gap': '18px' } as React.CSSProperties}>
+            <Difficulty code={course.code} />
             <section className="card pad">
               <h2 style={{ fontSize: '1.15rem', marginBottom: 12 }}>{t('course.grades')}</h2>
               <GradeBars grades={course.grades} />

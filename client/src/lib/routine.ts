@@ -37,5 +37,5 @@ export function findClashes(slots: Slot[]) {
 }
 
 export function validSlot(s: Omit<Slot, 'id'>) {
-  return /^[A-Z]{3}\d{3}$/.test(s.code) && s.days.length > 0 && !!s.start && !!s.end && minutes(s.start) < minutes(s.end);
+  return /^[A-Z]{2,3}\d{3}$/.test(s.code) && s.days.length > 0 && !!s.start && !!s.end && minutes(s.start) < minutes(s.end);
 }

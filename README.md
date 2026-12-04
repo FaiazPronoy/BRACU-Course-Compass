@@ -3,8 +3,8 @@
 [![Tests](https://github.com/FaiazPronoy/BRACU-Course-Compass/actions/workflows/tests.yml/badge.svg)](https://github.com/FaiazPronoy/BRACU-Course-Compass/actions/workflows/tests.yml)
 
 **A course review and study platform for BRAC University students.**
-Honest reviews from seniors, a Q&A board for every course, a semester planner,
-a CGPA calculator and a study desk, all in one place.
+Reviews from seniors, a Q&A board for every course, a semester planner,
+a CGPA calculator and a study desk.
 
 | | |
 |---|---|
@@ -45,6 +45,13 @@ a CGPA calculator and a study desk, all in one place.
 - Plan courses into future semesters
 - Warns you when a prerequisite is missing
 - Courses you already passed leave the plan on their own
+- Degree progress for CSE (136 credits) and CS (124): core, school core, GenEd streams, electives and CSE400
+- A load score out of 10 for every semester, from course difficulty, labs, maths and credits
+- Four options for next semester (steady, protect your CGPA, move faster, all in), with swaps
+- A roadmap to graduation that follows the department flowchart, with the residential semester and CSE400 in place
+- Open GenEd seats suggest a course, in a different order for each student, so not everyone picks the same one
+- Five courses only from the 6th semester with a CGPA of 3.5
+- Export the plan to a file and import it back
 
 **CGPA calculator** (works without an account)
 - Upload the grade sheet PDF from Connect, or add courses by hand

@@ -1,7 +1,7 @@
 import {
   EyeInvisibleOutlined,
   EyeOutlined,
-  GlobalOutlined,
+  
   InboxOutlined,
   MoonOutlined,
   StarFilled,
@@ -115,8 +115,8 @@ export function LangButton() {
   const { t, toggle } = useLang();
   return (
     <button type="button" className="icon-btn" onClick={toggle} aria-label={t('common.toOtherLang')} title={t('common.toOtherLang')}
-      style={{ width: 'auto', padding: '0 12px', gap: 6, display: 'inline-flex', fontWeight: 700, fontSize: 14 }}>
-      <GlobalOutlined /> {t('common.otherLang')}
+      style={{ width: 'auto', minWidth: 42, padding: '0 10px', fontWeight: 700, fontSize: 14 }}>
+      {t('common.otherLang')}
     </button>
   );
 }

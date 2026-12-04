@@ -23,8 +23,7 @@ import type { Notification } from '../lib/types';
 import { logout, updateUser } from '../redux/features/auth/authSlice';
 import { inSite } from '../lib/paths';
 import { useAppDispatch, useAuth } from '../redux/store';
-import { useTheme } from '../theme/ThemeContext';
-import { Avatar, Brand, LangButton } from './bits';
+import { Avatar, Brand, LangButton, ThemeButton } from './bits';
 import CommandPalette from './CommandPalette';
 
 function Notifications() {
@@ -99,7 +98,6 @@ export default function Layout() {
   const location = useLocation();
   const [sheet, setSheet] = useState(false);
   const [palette, setPalette] = useState(false);
-  const { dark, toggle: toggleTheme } = useTheme();
 
   useEffect(() => {
     if (!signedIn) return;
@@ -197,6 +195,7 @@ export default function Layout() {
               <SearchOutlined />
             </button>
             <span className="only-wide"><LangButton /></span>
+            <ThemeButton />
             {isIn ? (
               <>
                 <Notifications />
@@ -293,7 +292,6 @@ export default function Layout() {
           </nav>
           <p className="muted small" style={{ flexBasis: '100%' }}>© {new Date().getFullYear()} {t('common.brandTop')} {t('common.brand')}. {t('footer.note')}</p>
           <p className="muted small" style={{ flexBasis: '100%', marginTop: 0 }}>{t('footer.madeBy')}</p>
-          <button type="button" className="text-link small" onClick={toggleTheme}>{dark ? t('compass.switchLight') : t('compass.switchDark')}</button>
         </div>
       </footer>
 

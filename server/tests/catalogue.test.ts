@@ -9,11 +9,11 @@ const sheet: Record<string, [string[], string[]]> = {
   CSE251: [['CSE250'], []],
   CSE260: [['CSE251'], []],
   CSE310: [['CSE370'], []],
-  CSE321: [['CSE221'], []],
+  CSE321: [['CSE221', 'CSE340'], []], // official list, cse.bracu.ac.bd
   CSE330: [['MAT216'], []],
   CSE331: [['CSE221'], []],
   CSE340: [['CSE260'], []],
-  CSE341: [['CSE260'], ['CSE340', 'CSE321']],
+  CSE341: [[], ['CSE340', 'CSE321']], // official list
   CSE350: [['CSE251'], []],
   CSE360: [['CSE341'], []],
   CSE370: [['CSE221'], []],
@@ -23,7 +23,7 @@ const sheet: Record<string, [string[], string[]]> = {
   CSE420: [['CSE321', 'CSE331', 'CSE340'], []],
   CSE421: [[], ['CSE320']],
   CSE422: [['CSE221'], []],
-  CSE423: [['MAT216'], []],
+  CSE423: [['CSE221', 'CSE330', 'MAT216'], []], // official list
   CSE430: [['MAT120'], []],
   CSE460: [['CSE260'], []],
   CSE461: [['CSE260'], []],
