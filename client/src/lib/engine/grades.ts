@@ -41,6 +41,14 @@ export function semesterIndex(name: string) {
 export const semesterName = (index: number) => `${TERMS[index % 3]} ${Math.floor(index / 3)}`;
 export const nextSemester = (name: string) => semesterName(semesterIndex(name) + 1);
 
+// BRACU course codes: three letters and three digits, or two letters for a few (BU201)
+export const COURSE_CODE = /^[A-Z]{2,3}\d{3}$/;
+
+// the semester running on a date: Spring January to April, Summer May to August, Fall September to December
+export const semesterOn = (date: Date) => `${TERMS[Math.floor(date.getMonth() / 4)]} ${date.getFullYear()}`;
+// the earliest semester anyone can still plan for: the one after the semester running now
+export const upcomingSemester = (now = new Date()) => nextSemester(semesterOn(now));
+
 export interface Attempt {
   id: string;
   code: string;

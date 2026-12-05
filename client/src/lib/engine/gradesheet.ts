@@ -6,7 +6,7 @@
 //   CSE110 | PROGRAMMING LANGUAGE I | 3.00 | B+ (NT) | 3.30
 // Long titles wrap onto two lines around the row, so a row is found by its
 // course code and the title is whatever sits nearest to it.
-import { ALL_GRADES, Attempt, Grade, isLetter, timeline } from './grades';
+import { ALL_GRADES, Attempt, COURSE_CODE, Grade, isLetter, timeline } from './grades';
 
 export interface TextCell {
   str: string;
@@ -35,7 +35,7 @@ export interface ParsedSheet {
   skipped: string[];
 }
 
-const CODE = /^[A-Z]{2,3}\d{3}$/;
+const CODE = COURSE_CODE;
 const NUMBER = /^\d+\.\d{2}$/;
 const GRADE = /^(A\+|A-|A|B\+|B-|B|C\+|C-|C|D\+|D-|D|F|P|I|W)(\s*\((NT|RP|RT)\))?$/;
 
