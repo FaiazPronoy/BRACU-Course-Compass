@@ -1749,6 +1749,19 @@ body { background: var(--ground); }
 .b-plan { bottom: 0; left: 50%; transform: translateX(-50%); }
 .b-courses { right: 0; top: 50%; transform: translateY(-50%); }
 .b-progress { left: 0; top: 50%; transform: translateY(-50%); }
+.cc-face { fill: var(--surface); stroke: var(--violet); stroke-width: 3; }
+.cc-ring { stroke: #b99ce8; }
+.cc-tick { stroke: #9b7fcf; }
+.cc-tick.major { stroke: var(--violet); }
+.cc-letter { fill: var(--ink); }
+.cc-chip { fill: var(--lime); stroke: #7fa81a; stroke-width: 1.5; }
+.cc-chip-text { fill: #1d0f33; }
+.dark .cc-face { stroke: var(--line-2); stroke-width: 2; }
+.dark .cc-ring { stroke: var(--line); }
+.dark .cc-tick { stroke: var(--line-2); }
+.dark .cc-letter { fill: var(--ink-2); }
+.dark .cc-chip { fill: var(--lime-lo); stroke: var(--lime); stroke-width: 1; }
+.dark .cc-chip-text { fill: var(--lime-ink); }
 .needle.swing { animation: needle-settle 1.1s cubic-bezier(.2, .8, .2, 1) both; }
 @keyframes needle-settle {
   0% { transform: rotate(calc(var(--to) - 70deg)); }
