@@ -89,7 +89,7 @@ export function Meter({ value, label, hot = false }: { value: number; label: str
   );
 }
 
-const avatarColours = ['#C4F04A', '#B8A8FF', '#FFC7A6', '#8FE3CF', '#FFE08A', '#F4B6E0'];
+const avatarColours = ['#C9D94C', '#E3A6CF', '#F0B28E', '#B9D3C2', '#E8C9A0', '#B9CFD9'];
 
 export function Avatar({ name = '', size = 38 }: { name?: string; size?: number }) {
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '?';

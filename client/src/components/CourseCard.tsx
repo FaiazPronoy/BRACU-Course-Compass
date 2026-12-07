@@ -53,7 +53,7 @@ export default function CourseCard({ course, onSaved }: { course: Course; onSave
           <div className="row" style={{ gap: 8 }}>
             <Stars value={s.rating} label={`${t('courses.rating')}: ${num(s.rating, 1)} / 5`} />
             <b>{num(s.rating, 1)}</b>
-            <span className="muted small">({t('common.reviews', { n: s.reviews })})</span>
+            <span className="muted small">{t('common.reviews', { n: s.reviews })}</span>
           </div>
           <div className="row small muted" style={{ gap: 14 }}>
             <span className="row" style={{ gap: 6 }}>{t('courses.difficulty')} <Meter value={s.difficulty} label={t('courses.difficulty')} hot /></span>

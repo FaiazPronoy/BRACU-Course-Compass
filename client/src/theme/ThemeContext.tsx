@@ -20,18 +20,18 @@ const startDark = () => {
 const tokens = (dark: boolean) => ({
   algorithm: dark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
   token: {
-    colorPrimary: dark ? '#C99BFF' : '#7A22C9',
-    colorInfo: dark ? '#C99BFF' : '#7A22C9',
-    colorSuccess: dark ? '#9FD33A' : '#3E7A00',
-    colorWarning: dark ? '#F2C46B' : '#8A5A00',
-    colorError: dark ? '#FF8F86' : '#AD2A25',
-    colorBgBase: dark ? '#100A1C' : '#F4ECFF',
-    colorBgContainer: dark ? '#19112B' : '#FFFFFF',
-    colorBgElevated: dark ? '#221838' : '#FFFFFF',
-    colorTextBase: dark ? '#F2EBFB' : '#1D0F33',
-    colorBorder: dark ? '#4A3570' : '#CFB8EF',
-    colorBorderSecondary: dark ? '#33254F' : '#E6D8F8',
-    colorTextPlaceholder: dark ? '#9C95BD' : '#6A6485',
+    colorPrimary: dark ? '#E3A6CF' : '#5A1F4B',
+    colorInfo: dark ? '#E3A6CF' : '#5A1F4B',
+    colorSuccess: dark ? '#8FCB7A' : '#2F6B1F',
+    colorWarning: dark ? '#EBA56E' : '#93480C',
+    colorError: dark ? '#F2938A' : '#AD2A25',
+    colorBgBase: dark ? '#17121A' : '#F4F1EE',
+    colorBgContainer: dark ? '#201923' : '#FFFDFC',
+    colorBgElevated: dark ? '#28202B' : '#FFFDFC',
+    colorTextBase: dark ? '#F0EAF0' : '#231521',
+    colorBorder: dark ? '#524452' : '#C4B6BE',
+    colorBorderSecondary: dark ? '#3A2F3A' : '#E0D8DC',
+    colorTextPlaceholder: dark ? '#9A8A98' : '#76667A',
     borderRadius: 8,
     controlHeight: 44,
     fontFamily: "'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', 'Mina', system-ui, sans-serif",
@@ -44,7 +44,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#100A1C' : '#7A22C9');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#17121A' : '#5A1F4B');
     try {
       localStorage.setItem('theme', dark ? 'dark' : 'light');
     } catch {

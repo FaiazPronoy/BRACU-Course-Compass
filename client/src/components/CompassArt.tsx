@@ -38,9 +38,9 @@ export default function CompassArt({ needle = 40, chips = DEFAULT_CHIPS, swing =
       ))}
       <g className={animate ? 'needle swing' : 'needle'} style={{ '--to': `${needle}deg`, transform: `rotate(${needle}deg)`, transformOrigin: '160px 160px' } as React.CSSProperties}>
         <path d="M160 58 L176 160 L160 262 L144 160 Z" fill="var(--ink)" />
-        <path d="M160 58 L176 160 L144 160 Z" fill="var(--lime)" stroke="var(--ink)" strokeWidth="2.5" strokeLinejoin="round" />
+        <path d="M160 58 L176 160 L144 160 Z" fill="var(--citron)" stroke="var(--ink)" strokeWidth="2.5" strokeLinejoin="round" />
       </g>
-      <circle cx="160" cy="160" r="12" fill="var(--violet)" stroke="var(--surface)" strokeWidth="4" />
+      <circle cx="160" cy="160" r="12" fill="var(--plum)" stroke="var(--surface)" strokeWidth="4" />
       {chips.slice(0, 4).map((c, i) => {
         const [x, y, r] = CHIP_SPOTS[i];
         return (

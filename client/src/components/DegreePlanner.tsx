@@ -91,7 +91,7 @@ export type DegreeState = ReturnType<typeof useDegree>;
 /* ---------------------------------------------------------------- bits */
 
 const BAND_TONE: Record<Band, string> = {
-  light: 'lime', manageable: 'lime', moderate: 'violet', heavy: 'amber', veryHeavy: 'coral', extreme: 'coral',
+  light: 'citron', manageable: 'citron', moderate: 'plum', heavy: 'amber', veryHeavy: 'coral', extreme: 'coral',
 };
 
 export function LoadChip({ load }: { load: Load }) {
@@ -197,7 +197,7 @@ export function DegreeProgress({ state }: { state: DegreeState }) {
                 <li key={s.id} style={{ padding: '8px 0' }}>
                   <div className="row" style={{ justifyContent: 'space-between' }}>
                     <span>{t(`degree.stream${s.id}`)}</span>
-                    <span className="small" style={{ color: ok ? 'var(--lime-ink)' : 'var(--ink-2)' }}>
+                    <span className="small" style={{ color: ok ? 'var(--citron-ink)' : 'var(--ink-2)' }}>
                       {ok && <CheckCircleFilled />} {t('degree.coursesOf', { done: num(s.done), need: num(s.need) })}{s.planned ? ` · ${t('degree.plannedN', { n: num(s.planned) })}` : ''}
                     </span>
                   </div>
@@ -213,11 +213,11 @@ export function DegreeProgress({ state }: { state: DegreeState }) {
               <span className="small muted">{t('degree.freeGenedHint')}</span>
             </li>
           </ul>
-          <p className="small" style={{ marginTop: 10, color: p.residentialDone ? 'var(--lime-ink)' : 'var(--ink-2)' }}>
+          <p className="small" style={{ marginTop: 10, color: p.residentialDone ? 'var(--citron-ink)' : 'var(--ink-2)' }}>
             {p.residentialDone ? <><CheckCircleFilled /> {t('degree.rsDone')}</> : t('degree.rsTodo')}
           </p>
           {p.remedial.map((r) => (
-            <p key={r.code} className="small" style={{ marginTop: 6, color: r.done ? 'var(--lime-ink)' : 'var(--ink-2)' }}>
+            <p key={r.code} className="small" style={{ marginTop: 6, color: r.done ? 'var(--citron-ink)' : 'var(--ink-2)' }}>
               {r.done && <CheckCircleFilled />} {t(r.done ? 'degree.remedialDone' : 'degree.remedialTodo', { code: r.code })}
             </p>
           ))}
@@ -439,8 +439,8 @@ export function Roadmap({ state, setPlan, store }: { state: DegreeState; setPlan
                   {s.name} <span className="small muted">· {t('degree.nth', { n: num(s.n) })}</span>
                 </h3>
                 <div className="row" style={{ gap: 4 }}>
-                  {s.fixed && <span className="tag violet">{t('degree.inPlan')}</span>}
-                  {s.residential && <span className="tag lime">{t('degree.residential')}</span>}
+                  {s.fixed && <span className="tag plum">{t('degree.inPlan')}</span>}
+                  {s.residential && <span className="tag citron">{t('degree.residential')}</span>}
                   {thesisAt > 0 && (idx === thesisAt - 1 || idx === thesisAt - 2) && <span className="tag">{t('degree.preThesis', { n: num(thesisAt - idx === 2 ? 1 : 2) })}</span>}
                   <LoadChip load={s.load} />
                 </div>

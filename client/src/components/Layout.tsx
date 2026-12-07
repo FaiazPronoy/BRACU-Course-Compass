@@ -62,7 +62,7 @@ function Notifications() {
               <button
                 type="button"
                 className="link-row"
-                style={{ width: '100%', border: 0, background: n.read ? 'transparent' : 'var(--violet-lo)', font: 'inherit', textAlign: 'left', cursor: 'pointer', color: 'inherit' }}
+                style={{ width: '100%', border: 0, background: n.read ? 'transparent' : 'var(--plum-lo)', font: 'inherit', textAlign: 'left', cursor: 'pointer', color: 'inherit' }}
                 onClick={() => {
                   setOpen(false);
                   navigate(inSite(n.link));

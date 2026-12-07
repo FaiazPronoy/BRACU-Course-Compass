@@ -66,7 +66,7 @@ export default function Profile() {
               <Avatar name={form.name} size={60} />
               <div>
                 <h2 id="pf-title" style={{ fontSize: '1.4rem' }}>{user!.name}</h2>
-                <p className="muted small">{user!.email} · <span className="tag violet">{user!.role === 'admin' ? t('admin.adminRole') : t('admin.student')}</span></p>
+                <p className="muted small">{user!.email} · <span className="tag plum">{user!.role === 'admin' ? t('admin.adminRole') : t('admin.student')}</span></p>
               </div>
             </div>
             <div className="form-grid">
@@ -124,7 +124,7 @@ export default function Profile() {
                         <Link to={`/forum/${th._id}`} className="link-row">
                           <CodeChip code={th.course.code} link={false} />
                           <span style={{ flex: 1, minWidth: 0 }}>{th.title}</span>
-                          {th.resolved && <CheckCircleFilled style={{ color: 'var(--lime-ink)' }} />}
+                          {th.resolved && <CheckCircleFilled style={{ color: 'var(--citron-ink)' }} />}
                           <span className="small muted">{ago(th.createdAt)}</span>
                         </Link>
                       </li>

@@ -122,8 +122,8 @@ function Tasks() {
             return (
               <li key={task._id} className="link-row" style={{ gap: 12 }}>
                 <button type="button" onClick={() => toggle(task)} aria-pressed={task.completed} aria-label={`${task.completed ? t('study.undo') : t('study.done')}: ${task.text}`}
-                  style={{ width: 28, height: 28, flexShrink: 0, borderRadius: 9, border: `2px solid ${task.completed ? 'var(--violet)' : 'var(--line-2)'}`,
-                    background: task.completed ? 'var(--violet)' : 'transparent', color: 'var(--on-violet)', display: 'grid', placeItems: 'center', cursor: 'pointer' }}>
+                  style={{ width: 28, height: 28, flexShrink: 0, borderRadius: 9, border: `2px solid ${task.completed ? 'var(--plum)' : 'var(--line-2)'}`,
+                    background: task.completed ? 'var(--plum)' : 'transparent', color: 'var(--on-plum)', display: 'grid', placeItems: 'center', cursor: 'pointer' }}>
                   {task.completed && <CheckOutlined />}
                 </button>
                 <span style={{ flex: 1, minWidth: 0, textDecoration: task.completed ? 'line-through' : undefined, color: task.completed ? 'var(--ink-2)' : undefined }}>
@@ -149,7 +149,7 @@ function Tasks() {
 }
 
 const KINDS: EventKind[] = ['class', 'quiz', 'exam', 'assignment', 'lab', 'other'];
-const kindColour: Record<EventKind, string> = { exam: 'var(--coral)', quiz: 'var(--amber)', assignment: 'var(--violet)', lab: 'var(--lime-ink)', class: 'var(--ink-2)', other: 'var(--ink-2)' };
+const kindColour: Record<EventKind, string> = { exam: 'var(--coral)', quiz: 'var(--amber)', assignment: 'var(--plum)', lab: 'var(--citron-ink)', class: 'var(--ink-2)', other: 'var(--ink-2)' };
 
 function Calendar() {
   const { t, date, errorText } = useLang();
@@ -221,13 +221,13 @@ function Calendar() {
               <button key={key} type="button" role="gridcell" aria-selected={isPicked} onClick={() => setPicked(d)}
                 aria-label={`${date(d.toDate(), 'D MMMM')}${items ? `, ${items.events.length + items.tasks.length}` : ''}`}
                 style={{ minHeight: 64, padding: 6, borderRadius: 10, font: 'inherit', cursor: 'pointer', textAlign: 'left', display: 'flex', flexDirection: 'column', gap: 4,
-                  border: `1.5px solid ${isPicked ? 'var(--violet)' : 'var(--line)'}`, background: isPicked ? 'var(--violet-lo)' : inMonth ? 'var(--surface)' : 'var(--sunken)',
+                  border: `1.5px solid ${isPicked ? 'var(--plum)' : 'var(--line)'}`, background: isPicked ? 'var(--plum-lo)' : inMonth ? 'var(--surface)' : 'var(--sunken)',
                   color: inMonth ? 'var(--ink)' : 'var(--ink-2)' }}>
                 <span style={{ fontWeight: 700, fontSize: 13, width: 24, height: 24, display: 'grid', placeItems: 'center', borderRadius: 8,
-                  background: isToday ? 'var(--lime)' : undefined, color: isToday ? '#17122e' : undefined }}>{d.date()}</span>
+                  background: isToday ? 'var(--citron)' : undefined, color: isToday ? '#1f2408' : undefined }}>{d.date()}</span>
                 <span style={{ display: 'flex', gap: 3, flexWrap: 'wrap' }} aria-hidden="true">
                   {items?.events.slice(0, 3).map((e) => <i key={e._id} style={{ width: 8, height: 8, borderRadius: 4, background: kindColour[e.kind] }} />)}
-                  {items?.tasks.slice(0, 3).map((x) => <i key={x._id} style={{ width: 8, height: 8, borderRadius: 2, border: '2px solid var(--violet)' }} />)}
+                  {items?.tasks.slice(0, 3).map((x) => <i key={x._id} style={{ width: 8, height: 8, borderRadius: 2, border: '2px solid var(--plum)' }} />)}
                 </span>
               </button>
             );
@@ -258,7 +258,7 @@ function Calendar() {
             ))}
             {day.tasks.map((x) => (
               <li key={x._id} className="link-row">
-                <i style={{ width: 10, height: 10, borderRadius: 3, border: '2px solid var(--violet)', flexShrink: 0 }} aria-hidden="true" />
+                <i style={{ width: 10, height: 10, borderRadius: 3, border: '2px solid var(--plum)', flexShrink: 0 }} aria-hidden="true" />
                 <span style={{ flex: 1 }}>{t('study.dueTask', { task: x.text })}</span>
               </li>
             ))}
@@ -342,8 +342,8 @@ function Notes() {
                 <button type="button" className="link-row" onClick={() => setParams({ tab: 'notes', note: n._id }, { replace: true })}
                   aria-current={n._id === openId ? 'true' : undefined}
                   style={{ width: '100%', border: 0, font: 'inherit', color: 'inherit', cursor: 'pointer', textAlign: 'left',
-                    background: n._id === openId ? 'var(--violet-lo)' : 'transparent' }}>
-                  <FileTextOutlined style={{ color: 'var(--violet)' }} />
+                    background: n._id === openId ? 'var(--plum-lo)' : 'transparent' }}>
+                  <FileTextOutlined style={{ color: 'var(--plum)' }} />
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <span style={{ display: 'block', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{n.title || t('notes.untitled')}</span>
                     <span className="small muted">{n.course ? `${n.course.code} · ` : ''}{date(n.updatedAt)}</span>
@@ -450,7 +450,7 @@ function Focus() {
       <div style={{ position: 'relative', width: 240, height: 240, margin: '26px auto' }}>
         <svg viewBox="0 0 100 100" style={{ width: '100%', height: '100%', transform: 'rotate(-90deg)' }} aria-hidden="true">
           <circle cx="50" cy="50" r="44" fill="none" stroke="var(--sunken)" strokeWidth="8" />
-          <circle cx="50" cy="50" r="44" fill="none" stroke={mode === 'work' ? 'var(--violet)' : 'var(--lime)'} strokeWidth="8" strokeLinecap="round"
+          <circle cx="50" cy="50" r="44" fill="none" stroke={mode === 'work' ? 'var(--plum)' : 'var(--citron)'} strokeWidth="8" strokeLinecap="round"
             strokeDasharray={2 * Math.PI * 44} strokeDashoffset={2 * Math.PI * 44 * (1 - pct)} style={{ transition: 'stroke-dashoffset 1s linear' }} />
         </svg>
         <div role="timer" aria-live="off" style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', fontFamily: 'var(--mono)', fontWeight: 700, fontSize: '3rem' }}>

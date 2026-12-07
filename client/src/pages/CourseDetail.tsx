@@ -150,7 +150,7 @@ function ReviewCard({ review, onEdit, onChanged }: { review: Review; onEdit: () 
           </div>
         </div>
         <div className="row" style={{ gap: 8 }}>
-          {review.grade && <span className="tag violet">{t('review.grade', { grade: withPoints(review.grade, num) })}</span>}
+          {review.grade && <span className="tag plum">{t('review.grade', { grade: withPoints(review.grade, num) })}</span>}
           <Stars value={review.rating} />
         </div>
       </div>
@@ -160,8 +160,8 @@ function ReviewCard({ review, onEdit, onChanged }: { review: Review; onEdit: () 
       </div>
       <p className="prose" style={{ marginTop: 12 }}>{review.body}</p>
       {review.tips && (
-        <div style={{ marginTop: 14, padding: '12px 14px', borderRadius: 12, background: 'var(--lime-lo)', color: 'var(--ink)' }}>
-          <p className="small" style={{ fontWeight: 700, color: 'var(--lime-ink)' }}><BulbOutlined /> {t('review.tips')}</p>
+        <div style={{ marginTop: 14, padding: '12px 14px', borderRadius: 12, background: 'var(--citron-lo)', color: 'var(--ink)' }}>
+          <p className="small" style={{ fontWeight: 700, color: 'var(--citron-ink)' }}><BulbOutlined /> {t('review.tips')}</p>
           <p className="prose" style={{ marginTop: 4 }}>{review.tips}</p>
         </div>
       )}
@@ -203,7 +203,7 @@ function GradeBars({ grades }: { grades: Record<string, number> }) {
         <li key={g} className="row" style={{ gap: 10, border: 0, flexWrap: 'nowrap' }}>
           <span className="code" style={{ width: 82, justifyContent: 'center' }}>{withPoints(g, num)}</span>
           <span style={{ flex: 1, height: 12, borderRadius: 6, background: 'var(--sunken)' }} aria-hidden="true">
-            <span style={{ display: 'block', height: '100%', width: `${(grades[g] / max) * 100}%`, borderRadius: 6, background: 'var(--violet)' }} />
+            <span style={{ display: 'block', height: '100%', width: `${(grades[g] / max) * 100}%`, borderRadius: 6, background: 'var(--plum)' }} />
           </span>
           <span className="small muted" style={{ width: 34, textAlign: 'right' }}>{num(grades[g])}</span>
         </li>
@@ -228,7 +228,7 @@ function Difficulty({ code }: { code: string }) {
           <li key={k} className="row" style={{ gap: 10, border: 0, flexWrap: 'nowrap' }}>
             <span className="small" style={{ width: 110 }}>{t(`course.score_${k}`)}</span>
             <span style={{ flex: 1, height: 8, borderRadius: 4, background: 'var(--sunken)' }} aria-hidden="true">
-              <span style={{ display: 'block', height: '100%', width: `${s[k] * 10}%`, borderRadius: 4, background: s[k] >= 7.5 ? 'var(--coral)' : 'var(--violet)' }} />
+              <span style={{ display: 'block', height: '100%', width: `${s[k] * 10}%`, borderRadius: 4, background: s[k] >= 7.5 ? 'var(--coral)' : 'var(--plum)' }} />
             </span>
             <span className="small muted" style={{ width: 30, textAlign: 'right' }}>{num(s[k], 1)}</span>
           </li>
@@ -421,7 +421,7 @@ export default function CourseDetail() {
                     <li key={f.faculty}>
                       <button type="button" className="link-row" style={{ width: '100%', border: 0, background: 'none', font: 'inherit', color: 'inherit', cursor: 'pointer' }}
                         onClick={() => { setFaculty(f.faculty); setTab('reviews'); }}>
-                        <Link to={`/faculty/${f.faculty}`} className="code" style={{ background: 'var(--violet-lo)', color: 'var(--violet-hi)', borderColor: 'transparent' }}>{f.faculty}</Link>
+                        <Link to={`/faculty/${f.faculty}`} className="code" style={{ background: 'var(--plum-lo)', color: 'var(--plum-hi)', borderColor: 'transparent' }}>{f.faculty}</Link>
                         <span style={{ flex: 1 }}><Stars value={f.rating} /></span>
                         <span className="small muted">{t('common.reviews', { n: f.reviews })}</span>
                       </button>
@@ -492,7 +492,7 @@ export default function CourseDetail() {
               <div className="grid grid-2">
                 {course.playlists.map((p) => (
                   <Link key={p.url} to={`/watch?course=${course.code}&list=${playlistId(p.url)}`} className="card pad row" style={{ gap: 14, flexWrap: 'nowrap' }}>
-                    <span style={{ display: 'grid', placeItems: 'center', width: 54, height: 54, borderRadius: 14, background: 'var(--night)', color: 'var(--lime)', fontSize: 26, flexShrink: 0 }}>
+                    <span style={{ display: 'grid', placeItems: 'center', width: 54, height: 54, borderRadius: 14, background: 'var(--night)', color: 'var(--citron)', fontSize: 26, flexShrink: 0 }}>
                       <PlayCircleOutlined />
                     </span>
                     <span style={{ minWidth: 0 }}>
@@ -511,7 +511,7 @@ export default function CourseDetail() {
                 {course.materials.map((m) => (
                   <li key={m.url}>
                     <a href={m.url} target="_blank" rel="noopener noreferrer" className="link-row">
-                      <LinkOutlined style={{ color: 'var(--violet)' }} />
+                      <LinkOutlined style={{ color: 'var(--plum)' }} />
                       <span style={{ flex: 1 }}>{m.title}</span>
                       <span className="small muted" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '40%' }}>{new URL(m.url).hostname}</span>
                     </a>
@@ -534,7 +534,7 @@ export default function CourseDetail() {
               {notes.map((n) => (
                 <li key={n._id}>
                   <Link to={`/study?tab=notes&note=${n._id}`} className="link-row">
-                    <FileTextOutlined style={{ color: 'var(--violet)' }} />
+                    <FileTextOutlined style={{ color: 'var(--plum)' }} />
                     <span style={{ flex: 1 }}>{n.title || t('notes.untitled')}</span>
                     <span className="small muted">{date(n.updatedAt)}</span>
                   </Link>

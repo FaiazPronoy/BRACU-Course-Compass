@@ -107,7 +107,7 @@ function SemesterPlan({ plan, setPlan, courses, degree, store }: { plan: Plan; s
                 <h2 id={`sem-${s._id}`} style={{ fontSize: '1.25rem' }}>{s.name}</h2>
                 <div className="row" style={{ gap: 4 }}>
                   {s.courses.length > 0 && <LoadChip load={l} />}
-                  <span className={`tag ${s.courses.length > seats ? 'amber' : 'violet'}`}>{t('planner.creditsTotal', { n: num(s.credits) })}</span>
+                  <span className={`tag ${s.courses.length > seats ? 'amber' : 'plum'}`}>{t('planner.creditsTotal', { n: num(s.credits) })}</span>
                   <Confirm title={t('planner.removeQ', { name: s.name })} onConfirm={() => call(() => store.removeSemester(s._id))}>
                     <button type="button" className="icon-btn" aria-label={`${t('planner.removeSemester')}: ${s.name}`}><DeleteOutlined /></button>
                   </Confirm>
@@ -127,7 +127,7 @@ function SemesterPlan({ plan, setPlan, courses, degree, store }: { plan: Plan; s
                       {c.missing.length > 0 ? (
                         <span className="small" style={{ color: 'var(--coral)', fontWeight: 700 }}><WarningFilled /> {t('planner.missing', { codes: c.missing.join(', ') })}</span>
                       ) : (
-                        <span className="small" style={{ color: 'var(--lime-ink)' }}><CheckCircleFilled /> {t('planner.ready')}</span>
+                        <span className="small" style={{ color: 'var(--citron-ink)' }}><CheckCircleFilled /> {t('planner.ready')}</span>
                       )}
                       {c.advised.length > 0 && (
                         <span className="small muted" style={{ display: 'block' }}>{t('planner.advised', { codes: c.advised.join(', ') })}</span>

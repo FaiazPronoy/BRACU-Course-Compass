@@ -36,7 +36,7 @@ function OverviewTab() {
           <div key={k} className="card pad stat">
             <b>{num(v)}</b>
             <span>{t(`admin.${k}`)}</span>
-            {extraKey && <span className="tag lime" style={{ justifySelf: 'start', marginTop: 4 }}>{num(extra || 0)} {t(`admin.${extraKey}`)}</span>}
+            {extraKey && <span className="tag citron" style={{ justifySelf: 'start', marginTop: 4 }}>{num(extra || 0)} {t(`admin.${extraKey}`)}</span>}
           </div>
         ))}
       </div>
@@ -272,7 +272,7 @@ function UsersTab() {
                 <span style={{ display: 'block', fontWeight: 700 }}>{u.name}</span>
                 <span className="small muted" style={{ overflowWrap: 'anywhere' }}>{u.email} · {u.department} · {t('admin.joined')} {date(u.createdAt)} · {t('common.reviews', { n: u.reviews })}</span>
               </span>
-              <span className={`tag ${u.role === 'admin' ? 'violet' : ''}`}>{u.role === 'admin' ? t('admin.adminRole') : t('admin.student')}</span>
+              <span className={`tag ${u.role === 'admin' ? 'plum' : ''}`}>{u.role === 'admin' ? t('admin.adminRole') : t('admin.student')}</span>
               {u._id !== me?._id && (
                 <button type="button" className="btn btn-line btn-sm" onClick={() => setRole(u, u.role === 'admin' ? 'user' : 'admin')}>
                   {u.role === 'admin' ? t('admin.makeStudent') : t('admin.makeAdmin')}

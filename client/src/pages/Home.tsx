@@ -125,7 +125,7 @@ function Landing() {
                     <th scope="row">
                       <Link to={`/courses/${c.code}`}><span className="code">{c.code}</span> <span className="top-name">{c.title}</span></Link>
                     </th>
-                    <td>{c.stats.reviews ? <><b>{num(c.stats.rating, 1)}</b> <span className="muted small">({num(c.stats.reviews)})</span></> : <span className="muted small">{t('courses.noReviews')}</span>}</td>
+                    <td>{c.stats.reviews ? <><b>{num(c.stats.rating, 1)}</b> <span className="muted small">{t('common.reviews', { n: c.stats.reviews })}</span></> : <span className="muted small">{t('courses.noReviews')}</span>}</td>
                     <td>{c.stats.reviews ? <Meter value={c.stats.difficulty} label={t('courses.difficulty')} hot /> : null}</td>
                   </tr>
                 ))}
@@ -232,7 +232,7 @@ function Dashboard() {
   }
   if (!data) return <div className="page"><Loading rows={4} /></div>;
 
-  const kindTag: Record<string, string> = { exam: 'coral', quiz: 'amber', assignment: 'violet', lab: 'lime', class: '', other: '' };
+  const kindTag: Record<string, string> = { exam: 'coral', quiz: 'amber', assignment: 'plum', lab: 'citron', class: '', other: '' };
   const termCourses = data.term?.courses ?? [];
   const yours = [...termCourses.map((c) => c.code), ...data.saved.map((c) => c.code)].filter((c, i, all) => all.indexOf(c) === i);
   const facing = bearingOf({

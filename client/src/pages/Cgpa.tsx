@@ -81,7 +81,7 @@ function Summary({ attempts, rows, after, probation }: { attempts: Attempt[]; ro
   return (
     <div className="card summary-strip">
       <div className="stat">
-        <b style={{ color: 'var(--violet)' }}>{s.cgpa != null ? num(s.cgpa, 2) : t('cgpa.none')}</b>
+        <b style={{ color: 'var(--plum)' }}>{s.cgpa != null ? num(s.cgpa, 2) : t('cgpa.none')}</b>
         <span>{t('cgpa.cgpa')}</span>
       </div>
       {after != null && (
@@ -89,7 +89,7 @@ function Summary({ attempts, rows, after, probation }: { attempts: Attempt[]; ro
           <b>{num(after, 2)}</b>
           <span>
             {t('cgpa.withChanges')}{' '}
-            {change != null && change !== 0 && <span className={`tag ${change > 0 ? 'lime' : 'coral'}`}>{change > 0 ? '+' : ''}{num(change, 2)}</span>}
+            {change != null && change !== 0 && <span className={`tag ${change > 0 ? 'citron' : 'coral'}`}>{change > 0 ? '+' : ''}{num(change, 2)}</span>}
           </span>
         </div>
       )}
@@ -97,7 +97,7 @@ function Summary({ attempts, rows, after, probation }: { attempts: Attempt[]; ro
       <div className="stat"><b>{num(s.attempted)}</b><span>{t('cgpa.attempted')}</span></div>
       <div className="stat">
         <b style={{ fontSize: '1.15rem', marginTop: 8 }}>
-          {standing ? <span className={`tag ${standing.status === 'good' ? 'lime' : 'coral'}`}>{t(`cgpa.standing_${standing.status}`)}</span> : t('cgpa.none')}
+          {standing ? <span className={`tag ${standing.status === 'good' ? 'citron' : 'coral'}`}>{t(`cgpa.standing_${standing.status}`)}</span> : t('cgpa.none')}
         </b>
         <span>{t('cgpa.standing')}</span>
       </div>
@@ -113,16 +113,16 @@ function saveSummary(cgpa: number, lines: string[]) {
   const g = c.getContext('2d')!;
   g.fillStyle = '#FFFFFF';
   g.fillRect(0, 0, c.width, c.height);
-  g.fillStyle = '#1D0F33';
+  g.fillStyle = '#231521';
   g.font = '600 34px "Hanken Grotesk", sans-serif';
   g.fillText('CGPA', 64, 96);
   g.font = '800 150px "Hanken Grotesk", sans-serif';
   g.fillStyle = cgpa >= 3 ? '#0A7A52' : cgpa >= 2 ? '#8A5A00' : '#AD2A25';
   g.fillText(cgpa.toFixed(2), 56, 260);
-  g.fillStyle = '#1D0F33';
+  g.fillStyle = '#231521';
   g.font = '500 32px "Atkinson Hyperlegible Next", sans-serif';
   lines.filter(Boolean).forEach((line, k) => g.fillText(line, 64, 350 + k * 52));
-  g.fillStyle = '#574670';
+  g.fillStyle = '#5E4A59';
   g.font = '400 24px "Atkinson Hyperlegible Next", sans-serif';
   g.fillText('BRACU Course Compass', 64, 520);
   const a = document.createElement('a');
@@ -191,7 +191,7 @@ function SidePanel({ attempts, rows, program }: { attempts: Attempt[]; rows: Ter
                 <span>{r.semester}</span>
                 <span className="row" style={{ gap: 6 }}>
                   <span style={{ fontFamily: 'var(--mono)' }}>{num(r.gpa!, 2)}</span>
-                  <span className={`tag ${r.list === 'vc' ? 'violet' : 'lime'}`}>{r.list === 'vc' ? t('cgpa.vcShort') : t('cgpa.deanShort')}</span>
+                  <span className={`tag ${r.list === 'vc' ? 'plum' : 'citron'}`}>{r.list === 'vc' ? t('cgpa.vcShort') : t('cgpa.deanShort')}</span>
                 </span>
               </li>
             ))}
@@ -300,7 +300,7 @@ function Upload({ onRead }: { onRead: (sheet: ParsedSheet, file: string) => void
       onDragOver={(e: DragEvent) => { e.preventDefault(); setOver(true); }}
       onDragLeave={() => setOver(false)}
       onDrop={(e: DragEvent) => { e.preventDefault(); setOver(false); read(e.dataTransfer.files[0]); }}>
-      <FilePdfOutlined style={{ fontSize: 30, color: 'var(--violet)' }} aria-hidden />
+      <FilePdfOutlined style={{ fontSize: 30, color: 'var(--plum)' }} aria-hidden />
       <div style={{ flex: 1, minWidth: 200 }}>
         <p style={{ fontWeight: 700 }}>{t('cgpa.uploadTitle')}</p>
         <p className="small muted">{t('cgpa.uploadText')}</p>
@@ -330,8 +330,8 @@ function ImportPreview({ sheet, file, hasRecords, onCancel, onConfirm }: {
     <Modal open onCancel={onCancel} footer={null} title={t('cgpa.previewTitle')} width={600}>
       <p style={{ marginTop: 8 }}>{t('cgpa.previewFound', { courses: sheet.attempts.length, semesters: checks.length })}</p>
       {program && <p className="small" style={{ marginTop: 4 }}><b>{t('cgpa.program')}:</b> {program.name} ({t('cgpa.programCredits', { n: program.credits })})</p>}
-      <div className="card pad" style={{ marginTop: 14, display: 'flex', gap: 12, alignItems: 'flex-start', background: matches ? 'var(--lime-lo)' : 'var(--amber-lo)', borderColor: 'transparent' }}>
-        {matches ? <CheckCircleFilled style={{ color: 'var(--lime-ink)', fontSize: 22, marginTop: 2 }} /> : <WarningFilled style={{ color: 'var(--amber)', fontSize: 22, marginTop: 2 }} />}
+      <div className="card pad" style={{ marginTop: 14, display: 'flex', gap: 12, alignItems: 'flex-start', background: matches ? 'var(--citron-lo)' : 'var(--amber-lo)', borderColor: 'transparent' }}>
+        {matches ? <CheckCircleFilled style={{ color: 'var(--citron-ink)', fontSize: 22, marginTop: 2 }} /> : <WarningFilled style={{ color: 'var(--amber)', fontSize: 22, marginTop: 2 }} />}
         <div style={{ color: 'var(--ink)' }}>
           <p style={{ fontWeight: 700 }}>
             {matches ? t('cgpa.checkAll', { n: checks.length, cgpa: num(ours.cgpa ?? 0, 2) })
@@ -412,7 +412,7 @@ function OverviewTab({ rows, attempts, probation, onUpload, onSample, empty }: {
                     <td>{num(r.attempted)}</td>
                     <td>{r.gpa !== null ? num(r.gpa, 2) : t('cgpa.none')}</td>
                     <td>{r.cgpa !== null ? num(r.cgpa, 2) : t('cgpa.none')}</td>
-                    <td>{r.list ? <span className={`tag ${r.list === 'vc' ? 'violet' : 'lime'}`}>{r.list === 'vc' ? t('cgpa.vcShort') : t('cgpa.deanShort')}</span> : ''}</td>
+                    <td>{r.list ? <span className={`tag ${r.list === 'vc' ? 'plum' : 'citron'}`}>{r.list === 'vc' ? t('cgpa.vcShort') : t('cgpa.deanShort')}</span> : ''}</td>
                   </tr>
                 ))}
               </tbody>
@@ -421,16 +421,16 @@ function OverviewTab({ rows, attempts, probation, onUpload, onSample, empty }: {
         ) : <CgpaChart rows={rows} />}
       </section>
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))', gap: 12 }}>
-        {best && <div className="card pad stat"><span>{t('cgpa.bestTerm')}</span><b style={{ color: 'var(--lime-ink)' }}>{num(best.gpa!, 2)}</b><span>{best.semester}</span></div>}
+        {best && <div className="card pad stat"><span>{t('cgpa.bestTerm')}</span><b style={{ color: 'var(--citron-ink)' }}>{num(best.gpa!, 2)}</b><span>{best.semester}</span></div>}
         {worst && <div className="card pad stat"><span>{t('cgpa.worstTerm')}</span><b style={{ color: worst.gpa! < 2 ? 'var(--coral)' : undefined }}>{num(worst.gpa!, 2)}</b><span>{worst.semester}</span></div>}
-        <div className="card pad stat"><span>{t('cgpa.bestJump')}</span><b style={{ color: 'var(--lime-ink)' }}>{up ? signed(up.change!) : t('cgpa.none')}</b><span>{up?.semester ?? ''}</span></div>
+        <div className="card pad stat"><span>{t('cgpa.bestJump')}</span><b style={{ color: 'var(--citron-ink)' }}>{up ? signed(up.change!) : t('cgpa.none')}</b><span>{up?.semester ?? ''}</span></div>
         <div className="card pad stat"><span>{t('cgpa.bigDrop')}</span><b style={{ color: down ? 'var(--coral)' : undefined }}>{down ? signed(down.change!) : t('cgpa.none')}</b><span>{down?.semester ?? ''}</span></div>
       </div>
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: 12 }}>
         {standing && (
           <section className="card pad" aria-labelledby="ov-standing">
             <h3 id="ov-standing" style={{ fontSize: '1rem' }}>{t('cgpa.standingH')}</h3>
-            <p style={{ marginTop: 6 }}><span className={`tag ${standing.status === 'good' ? 'lime' : 'coral'}`}>{t(`cgpa.standing_${standing.status}`)}</span></p>
+            <p style={{ marginTop: 6 }}><span className={`tag ${standing.status === 'good' ? 'citron' : 'coral'}`}>{t(`cgpa.standing_${standing.status}`)}</span></p>
             <p className="small muted" style={{ marginTop: 6 }}>
               {standing.status === 'good' ? t('cgpa.standingGood', { line: num(standing.threshold, 2) })
                 : t('cgpa.standingBelow', { n: standing.semestersBelow, allowed: standing.allowed, line: num(standing.threshold, 2) })}
@@ -692,7 +692,7 @@ function WhatIfTab({ attempts, rows, setRows }: { attempts: Attempt[]; rows: Row
 }
 
 function statusOf(c: Candidate, next: string, t: (k: string, v?: Record<string, string | number>) => string) {
-  if (c.allowed === 'yes') return { tone: 'lime', text: c.kind === 'retake' ? t('cgpa.st_retake') : t('cgpa.st_repeatBy', { sem: c.lastChance! }) };
+  if (c.allowed === 'yes') return { tone: 'citron', text: c.kind === 'retake' ? t('cgpa.st_retake') : t('cgpa.st_repeatBy', { sem: c.lastChance! }) };
   if (c.allowed === 'permission') {
     if (c.why === 'thirdRetake') return { tone: 'amber', text: t('cgpa.st_third') };
     return { tone: 'amber', text: t('cgpa.st_permission', { n: semesterIndex(next) - semesterIndex(c.firstSemester) }) };
@@ -758,7 +758,7 @@ function RepeatTab({ attempts, next, setNext, earliest }: { attempts: Attempt[];
 
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 170px), 1fr))', gap: 10 }} aria-label={t('cgpa.compare')}>
         {([['rules', plans.rules], ['permission', plans.permission], ['retakes', plans.retakes]] as const).map(([k, pl]) => (
-          <div key={k} className="card pad stat" style={{ display: 'grid', gridTemplateRows: 'auto 1fr auto', gap: 4, borderColor: (k === 'rules' && scope === 'window') || (k === 'permission' && scope === 'all') ? 'var(--violet)' : undefined }}>
+          <div key={k} className="card pad stat" style={{ display: 'grid', gridTemplateRows: 'auto 1fr auto', gap: 4, borderColor: (k === 'rules' && scope === 'window') || (k === 'permission' && scope === 'all') ? 'var(--plum)' : undefined }}>
             <span style={{ fontWeight: 700 }}>{t(`cgpa.cmp_${k}`)}</span>
             <span>{pl.chosen.length ? t(k === 'retakes' ? 'cgpa.cmpRetakes' : 'cgpa.cmpCourses', { n: pl.chosen.length }) : t('cgpa.cmpNone')}</span>
             <b style={{ alignSelf: 'end' }}>{pl.chosen.length ? num(pl.cgpa!, 2) : num(s.cgpa!, 2)}</b>
@@ -767,11 +767,11 @@ function RepeatTab({ attempts, next, setNext, earliest }: { attempts: Attempt[];
       </div>
 
       {pool.length === 0 ? <Empty title={t('cgpa.noRetakeTitle')} text={t(scope === 'window' ? 'cgpa.noneInWindow' : 'cgpa.noRetakeText', { grade: withPoints(hope, num) })} /> : (
-        <section className="card pad" aria-labelledby="best-plan" style={{ borderColor: 'var(--violet)' }}>
+        <section className="card pad" aria-labelledby="best-plan" style={{ borderColor: 'var(--plum)' }}>
           <p className="small muted">{t('cgpa.bestPlan', { n: plan.chosen.length, grade: said(hope) })}</p>
           <p style={{ marginTop: 4 }}>
-            <span style={{ fontFamily: 'var(--display)', fontWeight: 800, fontSize: '2.4rem', color: 'var(--violet)' }} id="best-plan">{num(plan.cgpa!, 2)}</span>{' '}
-            {change > 0 && <span className="tag lime">+{num(change, 2)}</span>}
+            <span style={{ fontFamily: 'var(--display)', fontWeight: 800, fontSize: '2.4rem', color: 'var(--plum)' }} id="best-plan">{num(plan.cgpa!, 2)}</span>{' '}
+            {change > 0 && <span className="tag citron">+{num(change, 2)}</span>}
           </p>
           <p className="small muted">{t('cgpa.nowLine', { cgpa: num(s.cgpa, 2) })}</p>
           {plan.chosen.length < count && <p className="small" style={{ color: 'var(--amber)', fontWeight: 700 }}>{t('cgpa.onlyN', { n: plan.chosen.length, want: count })}</p>}
@@ -814,7 +814,7 @@ function RepeatTab({ attempts, next, setNext, earliest }: { attempts: Attempt[];
               const alone = cgpaWithGains(s.sums, [gainFor(c.attempt, picked[c.attempt.id] ?? hope)]).cgpa!;
               return (
                 <li key={c.attempt.id} className="link-row" style={{ alignItems: 'flex-start' }}>
-                  <input type="checkbox" id={`pk-${c.attempt.id}`} checked={on} style={{ width: 20, height: 20, marginTop: 4, accentColor: 'var(--violet)' }}
+                  <input type="checkbox" id={`pk-${c.attempt.id}`} checked={on} style={{ width: 20, height: 20, marginTop: 4, accentColor: 'var(--plum)' }}
                     onChange={() => setPicked((p) => ({ ...p, [c.attempt.id]: on ? undefined : hope }))} />
                   <label htmlFor={`pk-${c.attempt.id}`} style={{ flex: 1, minWidth: 0 }}>
                     <span style={{ display: 'block', fontWeight: 700 }}><span className="code" style={{ marginRight: 6 }}>{c.attempt.code}</span>{c.attempt.title}</span>
@@ -857,14 +857,14 @@ function TargetTab({ attempts, next, needed, onRepeat }: { attempts: Attempt[]; 
 
   let body: React.ReactNode;
   if (s.cgpa !== null && s.cgpa >= target && (left === 0 || (need !== null && need <= 0))) {
-    body = <p className="card pad" style={{ background: 'var(--lime-lo)', borderColor: 'transparent', color: 'var(--ink)' }}>{t('cgpa.alreadyThere', { target: num(target, 2) })}</p>;
+    body = <p className="card pad" style={{ background: 'var(--citron-lo)', borderColor: 'transparent', color: 'var(--ink)' }}>{t('cgpa.alreadyThere', { target: num(target, 2) })}</p>;
   } else if (plan.reachable) {
     body = (
       <>
         {need !== null && (
           <div className="card pad" style={{ background: 'var(--sunken)', borderColor: 'transparent' }}>
             <p className="small muted">{t('cgpa.youNeed', { credits: left })}</p>
-            <p style={{ fontFamily: 'var(--display)', fontWeight: 800, fontSize: '2.2rem', color: 'var(--violet)' }}>{num(Math.max(0, Math.ceil(need * 100 - 1e-9) / 100), 2)}</p>
+            <p style={{ fontFamily: 'var(--display)', fontWeight: 800, fontSize: '2.2rem', color: 'var(--plum)' }}>{num(Math.max(0, Math.ceil(need * 100 - 1e-9) / 100), 2)}</p>
           </div>
         )}
         <h3 style={{ fontSize: '1.05rem', marginTop: 4 }}>{t('cgpa.waysTitle', { n: plan.courses.length })}</h3>
@@ -970,7 +970,7 @@ function NextSemester({ sums }: { sums: Sums }) {
         <div className="card pad stat" style={{ background: 'var(--sunken)', borderColor: 'transparent' }}><span>{t('cgpa.termGpa')}</span><b>{num(term ?? 0, 2)}</b></div>
         <div className="card pad stat" style={{ background: 'var(--sunken)', borderColor: 'transparent' }}>
           <span>{before !== null ? t('cgpa.newCgpa') : t('cgpa.firstCgpa')}</span>
-          <b>{num(after ?? 0, 2)} {change !== 0 && <span className={`tag ${change > 0 ? 'lime' : 'coral'}`}>{change > 0 ? '+' : '\u2212'}{num(Math.abs(change), 2)}</span>}</b>
+          <b>{num(after ?? 0, 2)} {change !== 0 && <span className={`tag ${change > 0 ? 'citron' : 'coral'}`}>{change > 0 ? '+' : '\u2212'}{num(Math.abs(change), 2)}</span>}</b>
         </div>
         <div className="card pad stat" style={{ background: 'var(--sunken)', borderColor: 'transparent' }}>
           <span>{t('cgpa.load')}</span><b>{num(credits)}</b>
@@ -1124,7 +1124,7 @@ export default function Cgpa() {
         <a href="https://faiazpronoy.github.io/BRACU-CGPA-Analyzer/" target="_blank" rel="noopener">{t('cgpa.analyzerLink')}</a>
       </p>
       {!saved && (
-        <p className="card pad small" style={{ marginBottom: 18, background: 'var(--violet-lo)', borderColor: 'transparent', color: 'var(--ink)' }}>
+        <p className="card pad small" style={{ marginBottom: 18, background: 'var(--plum-lo)', borderColor: 'transparent', color: 'var(--ink)' }}>
           {t('cgpa.visitorNote')} <Link to="/login" state={{ from: '/cgpa' }} style={{ fontWeight: 700 }}>{t('cgpa.visitorSignIn')}</Link>
         </p>
       )}

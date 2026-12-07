@@ -38,8 +38,8 @@ export default function CgpaChart({ rows }: { rows: TermRow[] }) {
   const narrow = width < 520;
   const refs = [
     { v: 2, label: t('cgpa.chartProbation'), color: 'var(--coral)' },
-    { v: 3.5, label: t('cgpa.chartDistinction'), color: 'var(--lime-ink)' },
-    { v: 3.8, label: t('cgpa.chartHighest'), color: 'var(--lime-ink)' },
+    { v: 3.5, label: t('cgpa.chartDistinction'), color: 'var(--citron-ink)' },
+    { v: 3.8, label: t('cgpa.chartHighest'), color: 'var(--citron-ink)' },
   ].filter((r) => r.v > yMin && r.v < 4);
   const up = data.reduce((b, r, i) => ((r.change ?? 0) > (b.c ?? 0) ? { i, c: r.change! } : b), { i: -1, c: 0 });
   const down = data.reduce((b, r, i) => ((r.change ?? 0) < (b.c ?? 0) ? { i, c: r.change! } : b), { i: -1, c: 0 });
@@ -73,15 +73,15 @@ export default function CgpaChart({ rows }: { rows: TermRow[] }) {
         {refs.map((r) => <line key={r.v} x1={PAD.left} x2={width - PAD.right} y1={y(r.v)} y2={y(r.v)} stroke={r.color} strokeDasharray="5 5" opacity={0.8} />)}
         {data.map((r, i) => r.gpa !== null && (
           <rect key={r.semester} x={x(i) - barW / 2} y={y(r.gpa)} width={barW} height={Math.max(1, y(yMin) - y(r.gpa))} rx={5}
-            fill={active === i ? 'var(--violet)' : 'var(--violet-lo)'} opacity={active === i ? 0.4 : 1} />
+            fill={active === i ? 'var(--plum)' : 'var(--plum-lo)'} opacity={active === i ? 0.4 : 1} />
         ))}
         {refs.map((r) => (
           <text key={`l${r.v}`} x={width - PAD.right} y={y(r.v) - 5} textAnchor="end" fontSize={10}
             style={{ fill: r.color, paintOrder: 'stroke', stroke: 'var(--surface)', strokeWidth: 4 }}>{num(r.v, 2)}{narrow ? '' : ` ${r.label}`}</text>
         ))}
-        <path d={path} fill="none" stroke="var(--violet)" strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" />
-        {data.map((r, i) => <circle key={r.semester} cx={x(i)} cy={y(r.cgpa!)} r={active === i ? 6.5 : 4.5} fill="var(--surface)" stroke="var(--violet)" strokeWidth={2.5} />)}
-        {up.i > 0 && note(up.i, t('cgpa.chartJump', { n: signed(up.c) }), 'var(--lime-ink)', true)}
+        <path d={path} fill="none" stroke="var(--plum)" strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" />
+        {data.map((r, i) => <circle key={r.semester} cx={x(i)} cy={y(r.cgpa!)} r={active === i ? 6.5 : 4.5} fill="var(--surface)" stroke="var(--plum)" strokeWidth={2.5} />)}
+        {up.i > 0 && note(up.i, t('cgpa.chartJump', { n: signed(up.c) }), 'var(--citron-ink)', true)}
         {down.i > 0 && note(down.i, t('cgpa.chartDrop', { n: signed(down.c) }), 'var(--coral)', false)}
         {data.map((r, i) => (i % every === 0 || i === data.length - 1) && (
           <text key={`x${r.semester}`} x={x(i)} y={H - PAD.bottom + 18} textAnchor="middle" fontSize={11} fill="var(--ink-2)">{short(r.semester)}</text>
@@ -97,12 +97,12 @@ export default function CgpaChart({ rows }: { rows: TermRow[] }) {
           <b>{a.semester}</b>
           <div className="row" style={{ justifyContent: 'space-between' }}><span className="muted">GPA</span><span style={{ fontFamily: 'var(--mono)' }}>{a.gpa !== null ? num(a.gpa, 2) : t('cgpa.none')}</span></div>
           <div className="row" style={{ justifyContent: 'space-between' }}><span className="muted">CGPA</span><span style={{ fontFamily: 'var(--mono)' }}>{num(a.cgpa!, 2)}</span></div>
-          {a.change ? <div className="row" style={{ justifyContent: 'space-between' }}><span className="muted">{t('cgpa.chartChange')}</span><span style={{ fontFamily: 'var(--mono)', color: a.change > 0 ? 'var(--lime-ink)' : 'var(--coral)' }}>{signed(a.change)}</span></div> : null}
+          {a.change ? <div className="row" style={{ justifyContent: 'space-between' }}><span className="muted">{t('cgpa.chartChange')}</span><span style={{ fontFamily: 'var(--mono)', color: a.change > 0 ? 'var(--citron-ink)' : 'var(--coral)' }}>{signed(a.change)}</span></div> : null}
         </div>
       )}
       <div className="row small muted" style={{ gap: '6px 16px', marginTop: 8 }}>
-        <span><i style={{ display: 'inline-block', width: 18, height: 3, background: 'var(--violet)', verticalAlign: 'middle', marginRight: 6 }} />{t('cgpa.chartCgpa')}</span>
-        <span><i style={{ display: 'inline-block', width: 14, height: 10, borderRadius: 3, background: 'var(--violet-lo)', verticalAlign: 'middle', marginRight: 6 }} />{t('cgpa.chartGpa')}</span>
+        <span><i style={{ display: 'inline-block', width: 18, height: 3, background: 'var(--plum)', verticalAlign: 'middle', marginRight: 6 }} />{t('cgpa.chartCgpa')}</span>
+        <span><i style={{ display: 'inline-block', width: 14, height: 10, borderRadius: 3, background: 'var(--plum-lo)', verticalAlign: 'middle', marginRight: 6 }} />{t('cgpa.chartGpa')}</span>
         <span><i style={{ display: 'inline-block', width: 18, borderTop: '2px dashed var(--coral)', verticalAlign: 'middle', marginRight: 6 }} />{t('cgpa.chartProbationKey')}</span>
       </div>
     </div>

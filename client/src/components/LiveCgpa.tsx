@@ -18,7 +18,7 @@ export default function LiveCgpa({ now, before, changed: edited, hint = 'cgpa.li
         <>
           <p className="live-was">
             {t('cgpa.liveWas')} <b style={{ fontFamily: 'var(--mono)' }}>{num(before!, 2)}</b>
-            {moved && <span className={`tag ${delta > 0 ? 'lime' : 'coral'}`}>{delta > 0 ? '+' : '−'}{num(Math.abs(delta), 2)}</span>}
+            {moved && <span className={`tag ${delta > 0 ? 'citron' : 'coral'}`}>{delta > 0 ? '+' : '−'}{num(Math.abs(delta), 2)}</span>}
           </p>
           {onUndo && <button type="button" className="btn btn-line btn-sm" onClick={onUndo}><UndoOutlined /> {undoLabel}</button>}
         </>
