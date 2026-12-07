@@ -12,6 +12,7 @@ export default defineConfig({
     outDir: 'dist',
     rollupOptions: {
       output: {
+        entryFileNames: 'assets/app-[hash].js',
         manualChunks: { antd: ['antd', '@ant-design/icons'], editor: ['react-quill-new'], react: ['react', 'react-dom', 'react-router-dom'] },
       },
     },
