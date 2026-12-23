@@ -211,7 +211,7 @@ def main():
         page = contexts["visitor"].new_page()
         page.goto(BASE + "/planner")
         settle(page)
-        check("a visitor asking for the planner is sent to sign in", "/login" in page.url, page.url)
+        check("a visitor can plan without an account", "/planner" in page.url and page.query_selector('main a[href="/login"]'), page.url)
         page.close()
         page = contexts["student"].new_page()
         page.goto(BASE + "/admin")
