@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import httpStatus from 'http-status';
+import { Types } from 'mongoose';
 import { z } from 'zod';
 import AppError from '../../errors/AppError';
 import { COURSE_CODE, GRADES, SEMESTER, semesterKey, transcript } from '../../utils/grades';
@@ -8,10 +9,10 @@ import { findCourse, prerequisitesFor } from '../course/course.controller';
 import Course from '../course/course.model';
 import Plan from './planner.model';
 
-const planFor = async (userId: unknown) =>
+const planFor = async (userId: Types.ObjectId) =>
   (await Plan.findOne({ owner: userId })) || (await Plan.create({ owner: userId }));
 
-export async function present(userId: unknown, program?: string) {
+export async function present(userId: Types.ObjectId, program?: string) {
   const plan = await Plan.findOne({ owner: userId })
     .populate('semesters.courses', 'code title credits prerequisites recommended programPrerequisites')
     .lean();

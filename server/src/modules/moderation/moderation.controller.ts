@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import httpStatus from 'http-status';
+import { Types } from 'mongoose';
 import { z } from 'zod';
 import AppError from '../../errors/AppError';
 import { mustBeId } from '../../utils/ownership';
@@ -39,7 +40,7 @@ export const createReport = async (req: Request, res: Response) => {
 };
 
 export const listReports = async (req: Request, res: Response) => {
-  const status = ['open', 'removed', 'dismissed'].includes(String(req.query.status)) ? String(req.query.status) : 'open';
+  const status = (['open', 'removed', 'dismissed'] as const).find((s) => s === req.query.status) ?? 'open';
   const { limit, skip } = pageOf(req, 50);
   const [rows, total] = await Promise.all([
     Report.find({ status }).sort({ createdAt: -1 }).skip(skip).limit(limit).populate('reporter', 'name').lean(),
@@ -50,7 +51,7 @@ export const listReports = async (req: Request, res: Response) => {
 };
 
 // children first, so a retry after a failure finishes the job
-async function removeTarget(type: string, id: unknown) {
+async function removeTarget(type: string, id: Types.ObjectId) {
   if (type === 'review') {
     await ReviewComment.deleteMany({ review: id });
     await Review.deleteOne({ _id: id });
@@ -78,7 +79,7 @@ export const resolveReport = async (req: Request, res: Response) => {
   if (action === 'remove') await removeTarget(report.targetType, report.target);
   const status = action === 'remove' ? 'removed' : 'dismissed';
   // every open report on the same post is answered by this one decision
-  const scope = action === 'remove' ? { target: report.target, status: 'open' } : { _id: report._id };
+  const scope = action === 'remove' ? { target: report.target, status: 'open' as const } : { _id: report._id };
   await Report.updateMany(scope, { status, handledBy: req.user._id, handledAt: new Date() });
   await audit(req.user, action === 'remove' ? 'report_removed' : 'report_dismissed', report.target, `${report.targetType}: ${report.reason}`);
   res.json({ status });

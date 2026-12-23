@@ -1,4 +1,4 @@
-import mongoose, { Schema } from 'mongoose';
+import mongoose, { Schema, Types } from 'mongoose';
 
 export const TARGETS = ['review', 'comment', 'thread', 'answer'] as const;
 export const REASONS = ['abusive', 'personal', 'false', 'spam', 'other'] as const;
@@ -34,5 +34,5 @@ const auditSchema = new Schema({
 
 export const AuditLog = mongoose.model('AuditLog', auditSchema);
 
-export const audit = (actor: { _id: unknown; name: string }, action: string, target: unknown, detail = '') =>
+export const audit = (actor: { _id: Types.ObjectId; name: string }, action: string, target: unknown, detail = '') =>
   AuditLog.create({ actor: actor._id, actorName: actor.name, action, target: String(target), detail: detail.slice(0, 200) });

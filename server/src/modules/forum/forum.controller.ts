@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import httpStatus from 'http-status';
+import { Types } from 'mongoose';
 import { z } from 'zod';
 import AppError from '../../errors/AppError';
 import { assertCanDelete, assertCanEdit, isOwner, mustBeId } from '../../utils/ownership';
@@ -64,7 +65,7 @@ export const listThreads = async (req: Request, res: Response) => {
 };
 
 // counted from the rows, so a failed request can never leave the number wrong
-const syncAnswerCount = async (thread: unknown) => {
+const syncAnswerCount = async (thread: Types.ObjectId) => {
   await Thread.updateOne({ _id: thread }, { answerCount: await Answer.countDocuments({ thread }) });
 };
 

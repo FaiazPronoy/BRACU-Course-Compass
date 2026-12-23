@@ -152,8 +152,8 @@ Copy `server/.env.example` to `server/.env`. The `.env` file is never committed.
 
 ## Tests
 
-- `cd server && npm test` runs **211 tests** against the real server and an in-memory database
-- `cd client && npm test` runs **82 tests** on the grade engine, the compass and calendar export
+- `cd server && npm test` runs **217 tests** against the real server and an in-memory database
+- `cd client && npm test` runs **97 tests** on the grade engine, the compass and calendar export
 - They cover login, who can edit what, reviews, Q&A, the planner and the CGPA rules
 - `tools/browser_checks.py` opens every page as a visitor, a student and the admin, in both themes and both languages
 
