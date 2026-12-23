@@ -1429,7 +1429,7 @@ html [data-sonner-toaster][data-theme='light'] {
 .search-panel {
   margin-top: 24px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 200px auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px;
   padding: 8px;
   background: var(--surface);
@@ -1440,6 +1440,7 @@ html [data-sonner-toaster][data-theme='light'] {
 }
 .search-main {
   position: relative;
+  grid-column: 1 / -1;
 }
 .search-main .anticon {
   position: absolute;

@@ -62,7 +62,7 @@ const en = {
   },
   footer: {
     line: 'Made by BRACU students, for the ones coming next.',
-    note: 'An independent student project. Not an official BRAC University service.',
+    note: 'An independent student project. Not an official BRAC University service. The first reviews, questions and students are sample data.',
     madeBy: 'Made by Faiaz Abrar Zaman Pronoy and Sinthia Khandoker. All rights reserved.',
   },
   palette: {
