@@ -91,7 +91,7 @@ function Notifications() {
 }
 
 export default function Layout() {
-  const { t } = useLang();
+  const { t, date } = useLang();
   const { signedIn, user } = useAuth();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
@@ -290,7 +290,7 @@ export default function Layout() {
             <Link to="/cgpa" className="btn btn-quiet btn-sm">{t('nav.cgpa')}</Link>
             {isIn && <Link to="/planner" className="btn btn-quiet btn-sm">{t('nav.planner')}</Link>}
           </nav>
-          <p className="muted small" style={{ flexBasis: '100%' }}>© {new Date().getFullYear()} {t('common.brandTop')} {t('common.brand')}. {t('footer.note')}</p>
+          <p className="muted small" style={{ flexBasis: '100%' }}>© {date(new Date(), 'YYYY')} {t('common.brandTop')} {t('common.brand')}. {t('footer.note')}</p>
           <p className="muted small" style={{ flexBasis: '100%', marginTop: 0 }}>{t('footer.madeBy')}</p>
         </div>
       </footer>

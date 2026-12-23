@@ -27,6 +27,8 @@ interface LangValue {
   errorText: (err: unknown, fallbackKey?: string) => string;
 }
 
+export const bnDigits = (s: string) => s.replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
+
 const LangContext = createContext<LangValue | null>(null);
 
 export function LangProvider({ children }: { children: ReactNode }) {
@@ -68,7 +70,10 @@ export function LangProvider({ children }: { children: ReactNode }) {
     [lang, num]
   );
 
-  const date = useCallback((d: string | Date, format = 'D MMM YYYY') => dayjs(d).locale(lang).format(format), [lang]);
+  const date = useCallback((d: string | Date, format = 'D MMM YYYY') => {
+    const text = dayjs(d).locale(lang).format(format);
+    return lang === 'bn' ? bnDigits(text) : text;
+  }, [lang]);
 
   const ago = useCallback(
     (d: string | Date) => {

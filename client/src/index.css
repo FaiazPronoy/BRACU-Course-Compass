@@ -436,9 +436,12 @@ a.card:hover {
   font-weight: 600;
   color: var(--ink-2);
 }
+html[lang='bn'] .brand-name {
+  letter-spacing: 0;
+}
 html[lang='bn'] .eyebrow {
   font-family: var(--font);
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
   font-size: 0.85rem;
 }
 
