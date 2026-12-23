@@ -7,7 +7,7 @@ import config from '../../config';
 import AppError from '../../errors/AppError';
 import { sendMail } from '../../utils/mailer';
 import { issueToken, redeemToken } from './authToken.model';
-import { clearFailures, isLocked, recordFailure } from './loginAttempt.model';
+import { clearFailures, takeTry } from './loginAttempt.model';
 import User, { DEPARTMENTS, IUser, publicUser } from './user.model';
 
 // BRACU gives students @g.bracu.ac.bd and staff @bracu.ac.bd
@@ -70,16 +70,13 @@ export const login = async (req: Request, res: Response) => {
   if (!email || !given) {
     throw new AppError(httpStatus.BAD_REQUEST, 'Enter your email and password.');
   }
-  if (await isLocked(email)) {
-    throw new AppError(httpStatus.TOO_MANY_REQUESTS, 'Too many wrong tries. Please wait 15 minutes.');
-  }
+  await takeTry(email);
 
   const user = await User.findOne({ email }).select('+password');
   // the same message and the same work whether the email exists or not, so the
   // form cannot be used to find out who has an account
   const ok = await bcrypt.compare(given, user?.password || dummyHash);
   if (!user || !user.password || !ok) {
-    await recordFailure(email);
     throw new AppError(httpStatus.UNAUTHORIZED, 'Wrong email or password.');
   }
 

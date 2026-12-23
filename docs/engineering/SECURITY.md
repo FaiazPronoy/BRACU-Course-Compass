@@ -4,7 +4,7 @@
 
 | STRIDE | Threat | Control |
 |---|---|---|
-| Spoofing | Password guessing | bcrypt cost 12, lockout, network rate limit |
+| Spoofing | Password guessing | bcrypt cost 12, lockout counted before the check (sign in, password and email change), network rate limit |
 | Spoofing | Fake student reviews | Email confirmation when mail is configured |
 | Tampering | Editing someone else's post | Ownership checks on the server |
 | Repudiation | An admin denies a decision | Append-only audit log |

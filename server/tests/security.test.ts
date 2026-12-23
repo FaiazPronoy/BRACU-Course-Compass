@@ -155,3 +155,27 @@ describe('the server', () => {
     expect(r.headers.get('content-security-policy')).toContain("script-src 'self'");
   });
 });
+
+describe('guessing a password', () => {
+  it('gets five tries even when they are sent together', async () => {
+    const s = await createStudent();
+    const tries = await Promise.all(Array.from({ length: 20 }, () =>
+      api('POST', '/auth/login', { body: { email: s.email, password: 'wrong-password' } })));
+    expect(tries.filter((r) => r.status === 401)).toHaveLength(5);
+    expect(tries.filter((r) => r.status === 429)).toHaveLength(15);
+  });
+
+  it.each(['/me/password', '/me/email'])('is limited on %s too', async (path) => {
+    const s = await createStudent();
+    const guess = (given: string) => api('POST', path, {
+      token: s.token, body: { oldPassword: given, password: given, newPassword: 'Another@123', email: s.email },
+    });
+    for (let i = 0; i < 5; i++) expect((await guess('wrong-password')).status).toBe(400);
+    expect((await guess(s.password)).status).toBe(429);
+  });
+});
+
+it.each(['/auth/resend-verification', '/me/email'])('%s, which sends mail, has a rate limit', async (path) => {
+  const r = await fetch(baseUrl() + path, { method: 'POST', headers: { 'X-Requested-With': 'CourseCompass' } });
+  expect(r.headers.get('ratelimit')).toBeTruthy();
+});

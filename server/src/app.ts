@@ -57,8 +57,9 @@ const authLimiter = rateLimit({
   legacyHeaders: false,
   message: { message: 'Too many tries from this network. Please wait a few minutes.' },
 });
-for (const route of ['login', 'register', 'forgot', 'reset', 'verify']) {
-  app.use(`/api/v1/auth/${route}`, authLimiter);
+// the last two send mail to an address the caller chose
+for (const route of ['auth/login', 'auth/register', 'auth/forgot', 'auth/reset', 'auth/verify', 'auth/resend-verification', 'me/email']) {
+  app.use(`/api/v1/${route}`, authLimiter);
 }
 
 app.use('/api/v1', requireAppHeader, router);

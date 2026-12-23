@@ -15,6 +15,7 @@ import Review from '../review/review.model';
 import { CalendarEvent, Note, Todo } from '../study/study.model';
 import config from '../../config';
 import { bracuEmail, sendVerification, signIn } from './auth.controller';
+import { clearFailures, takeTry } from './loginAttempt.model';
 import User, { DEPARTMENTS, publicUser } from './user.model';
 
 const profileSchema = z.object({
@@ -33,9 +34,12 @@ export const updateProfile = async (req: Request, res: Response) => {
 
 const withPassword = async (userId: unknown, password: unknown) => {
   const user = await User.findById(userId).select('+password');
-  if (!user || !(await user.comparePassword(String(password || '')))) {
+  if (!user) throw new AppError(httpStatus.BAD_REQUEST, 'That password is not right.');
+  await takeTry(user.email); // someone at an open laptop gets no more guesses than at the sign-in form
+  if (!(await user.comparePassword(String(password || '')))) {
     throw new AppError(httpStatus.BAD_REQUEST, 'That password is not right.');
   }
+  await clearFailures(user.email);
   return user;
 };
 
